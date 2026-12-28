@@ -70,6 +70,7 @@ export interface Config {
     posts: Post;
     magazines: Magazine;
     'magazine-files': MagazineFile;
+    'magazine-leads': MagazineLead;
     authors: Author;
     categories: Category;
     media: Media;
@@ -88,6 +89,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     magazines: MagazinesSelect<false> | MagazinesSelect<true>;
     'magazine-files': MagazineFilesSelect<false> | MagazineFilesSelect<true>;
+    'magazine-leads': MagazineLeadsSelect<false> | MagazineLeadsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -261,14 +263,29 @@ export interface Magazine {
   volume?: string | null;
   issueNumber?: string | null;
   issuePeriod?: string | null;
+  issueYear?: number | null;
+  editors?: string | null;
   issn?: string | null;
+  /**
+   * हर श्रेणी लिख के Enter दबाईं (जइसे: आखर, पत्र-पत्रिका)
+   */
+  categories?: string[] | null;
+  /**
+   * हर टैग लिख के Enter दबाईं (पहिला टैग छोटा कार्ड पर दिखी)
+   */
+  tags?: string[] | null;
+  displayMode?: ('auto' | 'flipbook' | 'download') | null;
   description?: string | null;
   coverMedia?: (number | null) | Media;
   coverImageUrl?: string | null;
   /**
+   * गूगल ड्राइव फाइल के शेयर लिंक पेस्ट करीं (Anyone with the link सेट राखीं)।
+   */
+  drivePdfUrl?: string | null;
+  /**
    * अपलोड करते ही पहिला फ्री पन्ना के सुरक्षित प्रीव्यू PDF अपने आप बन जाई।
    */
-  pdfFile: number | MagazineFile;
+  pdfFile?: (number | null) | MagazineFile;
   isPaid?: boolean | null;
   priceInr?: number | null;
   freePreviewPages?: number | null;
@@ -308,6 +325,24 @@ export interface MagazineFile {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * ई-पत्रिका PDF डाउनलोड खातिर पाठक के विवरण आ सदस्यता विकल्प।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-leads".
+ */
+export interface MagazineLead {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  magazine: number | Magazine;
+  joinedNewsletter?: boolean | null;
+  joinedWhatsApp?: boolean | null;
+  status?: ('step1' | 'completed') | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * इहाँ से कवनो पाठक के सशुल्क ई-पत्रिका के पूरा पहुँच दीं भा हटाईं।
@@ -375,6 +410,9 @@ export interface Subscriber {
   id: number;
   email: string;
   name?: string | null;
+  phone?: string | null;
+  joinedWhatsApp?: boolean | null;
+  source?: ('newsletter' | 'magazine-download') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -424,6 +462,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'magazine-files';
         value: number | MagazineFile;
+      } | null)
+    | ({
+        relationTo: 'magazine-leads';
+        value: number | MagazineLead;
       } | null)
     | ({
         relationTo: 'authors';
@@ -537,10 +579,16 @@ export interface MagazinesSelect<T extends boolean = true> {
   volume?: T;
   issueNumber?: T;
   issuePeriod?: T;
+  issueYear?: T;
+  editors?: T;
   issn?: T;
+  categories?: T;
+  tags?: T;
+  displayMode?: T;
   description?: T;
   coverMedia?: T;
   coverImageUrl?: T;
+  drivePdfUrl?: T;
   pdfFile?: T;
   isPaid?: T;
   priceInr?: T;
@@ -578,6 +626,21 @@ export interface MagazineFilesSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "magazine-leads_select".
+ */
+export interface MagazineLeadsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  magazine?: T;
+  joinedNewsletter?: T;
+  joinedWhatsApp?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -684,6 +747,9 @@ export interface OrdersSelect<T extends boolean = true> {
 export interface SubscribersSelect<T extends boolean = true> {
   email?: T;
   name?: T;
+  phone?: T;
+  joinedWhatsApp?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -13,6 +13,7 @@ import { Authors } from "./collections/Authors";
 import { Categories } from "./collections/Categories";
 import { Posts } from "./collections/Posts";
 import { Magazines } from "./collections/Magazines";
+import { MagazineLeads } from "./collections/MagazineLeads";
 import { Orders } from "./collections/Orders";
 import { Entitlements } from "./collections/Entitlements";
 import { Bookmarks } from "./collections/Bookmarks";
@@ -44,6 +45,7 @@ export default buildConfig({
     Posts,
     Magazines,
     MagazineFiles,
+    MagazineLeads,
     Authors,
     Categories,
     Media,

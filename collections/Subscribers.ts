@@ -5,7 +5,7 @@ export const Subscribers: CollectionConfig = {
   slug: "subscribers",
   admin: {
     useAsTitle: "email",
-    defaultColumns: ["email", "name", "createdAt"],
+    defaultColumns: ["email", "name", "phone", "joinedWhatsApp", "source", "createdAt"],
   },
   access: {
     read: isStaff,
@@ -16,5 +16,21 @@ export const Subscribers: CollectionConfig = {
   fields: [
     { name: "email", type: "email", required: true, unique: true },
     { name: "name", type: "text" },
+    { name: "phone", type: "text", label: "फ़ोन नंबर (Phone)" },
+    {
+      name: "joinedWhatsApp",
+      type: "checkbox",
+      defaultValue: false,
+      label: "WhatsApp चैनल से जुड़ल (WhatsApp Opt-in)",
+    },
+    {
+      name: "source",
+      type: "select",
+      defaultValue: "newsletter",
+      options: [
+        { label: "Newsletter", value: "newsletter" },
+        { label: "Magazine Download", value: "magazine-download" },
+      ],
+    },
   ],
 };

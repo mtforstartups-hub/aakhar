@@ -3,6 +3,7 @@ export type CategorySection = "news" | "blog" | "literature" | "heritage";
 export type PostFormat = "article" | "poetry" | "story" | "news";
 export type PostStatus = "draft" | "pending" | "published";
 export type MagazineStatus = "draft" | "published";
+export type MagazineDisplayMode = "auto" | "flipbook" | "download";
 export type OrderStatus = "paid" | "pending" | "revoked";
 export type OrderProvider = "manual" | "demo" | "razorpay";
 
@@ -78,9 +79,17 @@ export interface MagazineRow {
   volume: string | null;
   issueNumber: string | null;
   issuePeriod: string | null;
+  issueYear: number | null;
+  editors: string | null;
+  categories: string[];
+  tags: string[];
+  displayMode: MagazineDisplayMode;
   issn: string | null;
   description: string | null;
   coverImage: string | null;
+  coverImageThumb: string | null;
+  driveCoverUrl: string | null;
+  drivePdfUrl: string | null;
   fullPdfKey: string;
   previewPdfKey: string;
   pageCount: number;

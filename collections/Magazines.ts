@@ -2,6 +2,12 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { CollectionConfig } from "payload";
 import { isStaff, isStaffUser } from "./access";
+import {
+  DriveAccessError,
+  extractDriveFileId,
+  fetchDrivePdfBytes,
+  getOrCacheDriveCoverWebp,
+} from "../lib/gdrive";
 import { processMagazinePdf } from "../lib/pdf";
 import { savePrivateFile } from "../lib/storage";
 import { slugify } from "../lib/utils";
@@ -10,7 +16,7 @@ export const Magazines: CollectionConfig = {
   slug: "magazines",
   admin: {
     useAsTitle: "title",
-    defaultColumns: ["title", "issuePeriod", "pageCount", "freePreviewPages", "isPaid", "status"],
+    defaultColumns: ["title", "issueYear", "issuePeriod", "displayMode", "isPaid", "status"],
   },
   access: {
     read: ({ req: { user } }) => {
@@ -34,33 +40,74 @@ export const Magazines: CollectionConfig = {
       async ({ doc, req }) => {
         // Prevent recursive hook invocation when updating pageCount & previewPdfKey
         if (req.context?.skipPdfProcess) return doc;
-        if (!doc.pdfFile) return doc;
+
+        // Best-effort pre-cache of Google Drive cover image into local WebP variants
+        if (
+          !doc.coverMedia &&
+          typeof doc.coverImageUrl === "string" &&
+          extractDriveFileId(doc.coverImageUrl)
+        ) {
+          try {
+            await getOrCacheDriveCoverWebp(doc.coverImageUrl, 480);
+            await getOrCacheDriveCoverWebp(doc.coverImageUrl, 800);
+          } catch (err) {
+            req.payload.logger.warn({
+              msg: "Skipping Drive cover pre-cache for magazine (will retry on first request)",
+              magazineId: doc.id,
+              reason: err instanceof Error ? err.message : String(err),
+            });
+          }
+        }
 
         try {
-          const pdfFileId =
-            typeof doc.pdfFile === "object" && doc.pdfFile !== null
-              ? doc.pdfFile.id
-              : doc.pdfFile;
+          let fullBytes: Buffer | null = null;
 
-          const fileDoc = await req.payload.findByID({
-            collection: "magazine-files",
-            id: pdfFileId,
-            overrideAccess: true,
-            req,
-          });
+          if (doc.pdfFile) {
+            const pdfFileId =
+              typeof doc.pdfFile === "object" && doc.pdfFile !== null
+                ? doc.pdfFile.id
+                : doc.pdfFile;
 
-          const filename = fileDoc?.filename;
-          if (!filename) return doc;
+            const fileDoc = await req.payload.findByID({
+              collection: "magazine-files",
+              id: pdfFileId,
+              overrideAccess: true,
+              req,
+            });
 
-          const fullPath = path.resolve(
-            process.cwd(),
-            process.env.STORAGE_ROOT || "./storage",
-            "private",
-            "magazine-pdfs",
-            filename
-          );
+            const filename = fileDoc?.filename;
+            if (filename) {
+              const fullPath = path.resolve(
+                /*turbopackIgnore: true*/ process.cwd(),
+                process.env.STORAGE_ROOT || "./storage",
+                "private",
+                "magazine-pdfs",
+                filename
+              );
+              fullBytes = await readFile(fullPath);
+            }
+          } else if (doc.drivePdfUrl && typeof doc.drivePdfUrl === "string") {
+            try {
+              fullBytes = await fetchDrivePdfBytes(doc.drivePdfUrl);
+              await savePrivateFile(`drive-cache/${doc.id}.pdf`, fullBytes);
+            } catch (err) {
+              const message =
+                err instanceof DriveAccessError
+                  ? err.message
+                  : err instanceof Error
+                    ? err.message
+                    : String(err);
+              req.payload.logger.warn({
+                msg: "Skipping Drive PDF preview build for magazine (will retry when accessed)",
+                magazineId: doc.id,
+                reason: message,
+              });
+              return doc;
+            }
+          }
 
-          const fullBytes = await readFile(fullPath);
+          if (!fullBytes) return doc;
+
           const freePages = Math.max(1, Number(doc.freePreviewPages) || 5);
           const processed = await processMagazinePdf(fullBytes, freePages);
 
@@ -107,23 +154,76 @@ export const Magazines: CollectionConfig = {
         { name: "volume", type: "text", label: "वर्ष (Volume)" },
         { name: "issueNumber", type: "text", label: "अंक (Issue)" },
         { name: "issuePeriod", type: "text", label: "माह-वर्ष (Period)" },
-        { name: "issn", type: "text", label: "ISSN" },
+        { name: "issueYear", type: "number", index: true, label: "प्रकाशन वर्ष (Issue Year)" },
+      ],
+    },
+    { name: "editors", type: "text", label: "संपादन (Editors)" },
+    { name: "issn", type: "text", admin: { hidden: true } },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "categories",
+          type: "text",
+          hasMany: true,
+          label: "श्रेणी (Categories)",
+          admin: {
+            description: "हर श्रेणी लिख के Enter दबाईं (जइसे: आखर, पत्र-पत्रिका)",
+          },
+        },
+        {
+          name: "tags",
+          type: "text",
+          hasMany: true,
+          label: "टैग (Tags)",
+          admin: {
+            description: "हर टैग लिख के Enter दबाईं (पहिला टैग छोटा कार्ड पर दिखी)",
+          },
+        },
+      ],
+    },
+    {
+      name: "displayMode",
+      type: "select",
+      defaultValue: "auto",
+      label: "प्रदर्शन शैली (Display Mode)",
+      options: [
+        { label: "स्वतः — नवीनतम 3 फ्लिपबुक, बाकी डाउनलोड (Auto)", value: "auto" },
+        { label: "फ्लिपबुक कार्ड (Featured Flipbook)", value: "flipbook" },
+        { label: "अभिलेखागार डाउनलोड कार्ड (Archive Download)", value: "download" },
       ],
     },
     { name: "description", type: "textarea", label: "संक्षिप्त परिचय" },
     {
       type: "row",
       fields: [
-        { name: "coverMedia", type: "upload", relationTo: "media", label: "आवरण चित्र (Upload)" },
-        { name: "coverImageUrl", type: "text", label: "आवरण चित्र URL (fallback)" },
+        {
+          name: "coverMedia",
+          type: "upload",
+          relationTo: "media",
+          label: "आवरण चित्र अपलोड (Upload Cover Photo — Optional)",
+        },
+        {
+          name: "coverImageUrl",
+          type: "text",
+          label: "गूगल ड्राइव आवरण लिंक (Google Drive Cover URL)",
+        },
       ],
+    },
+    {
+      name: "drivePdfUrl",
+      type: "text",
+      label: "गूगल ड्राइव PDF लिंक (Google Drive PDF URL)",
+      admin: {
+        description: "गूगल ड्राइव फाइल के शेयर लिंक पेस्ट करीं (Anyone with the link सेट राखीं)।",
+      },
     },
     {
       name: "pdfFile",
       type: "upload",
       relationTo: "magazine-files",
-      required: true,
-      label: "ई-पत्रिका PDF फाइल (Private Upload)",
+      required: false,
+      label: "वैकल्पिक: सीधे PDF अपलोड (Optional Local PDF Upload)",
       admin: {
         description: "अपलोड करते ही पहिला फ्री पन्ना के सुरक्षित प्रीव्यू PDF अपने आप बन जाई।",
       },
@@ -134,7 +234,7 @@ export const Magazines: CollectionConfig = {
         {
           name: "isPaid",
           type: "checkbox",
-          defaultValue: true,
+          defaultValue: false,
           label: "सशुल्क / पेवाल (Paid Magazine)",
         },
         { name: "priceInr", type: "number", defaultValue: 49, label: "मूल्य ₹ (INR)" },
@@ -182,7 +282,7 @@ export const Magazines: CollectionConfig = {
         {
           name: "status",
           type: "select",
-          defaultValue: "draft",
+          defaultValue: "published",
           required: true,
           options: [
             { label: "ड्राफ्ट (Draft)", value: "draft" },

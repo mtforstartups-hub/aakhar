@@ -203,8 +203,26 @@ export function FlipbookReader({
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
         const url = `/api/reader/magazines/${encodeURIComponent(slug)}/file?v=${pdfVersion}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          let errMessage = "ई-पत्रिका लोड करे में समस्या आइल। कृपया पन्ना रिफ्रेश करीं।";
+          try {
+            const errJson = (await res.json()) as { error?: string };
+            if (errJson?.error) errMessage = errJson.error;
+          } catch {
+            // ignore non-JSON errors
+          }
+          if (!cancelled) {
+            setLoadError(errMessage);
+            setLoading(false);
+          }
+          return;
+        }
+        const pdfBytes = new Uint8Array(await res.arrayBuffer());
+        if (cancelled) return;
+
         localTask = pdfjs.getDocument({
-          url,
+          data: pdfBytes,
           verbosity: pdfjs.VerbosityLevel?.ERRORS ?? 0,
         }) as unknown as PdfLoadingTaskLike;
         loadingTaskRef.current = localTask;
@@ -331,6 +349,7 @@ export function FlipbookReader({
     }
   }
 
+  const effectiveTotalPages = hasAccess ? Math.max(totalPages, numLoadedPages) : totalPages;
   const lockedCount = Math.max(0, totalPages - numLoadedPages);
   const showPaywallSlide = !hasAccess && isPaid && lockedCount > 0;
   const totalBookLeaves = numLoadedPages + (showPaywallSlide ? 1 : 0);
@@ -387,7 +406,7 @@ export function FlipbookReader({
             </div>
           )}
           <span className="absolute bottom-2 right-3 text-[10px] text-[#786F63] bg-[#FAF7F2]/80 px-1.5 py-0.5 rounded tabular-nums">
-            {pageNum} / {totalPages}
+            {pageNum} / {effectiveTotalPages}
           </span>
         </div>
       </FlipPage>
@@ -508,7 +527,7 @@ export function FlipbookReader({
           ) : (
             <span className="inline-flex items-center gap-1 rounded bg-[#2E6B47]/25 text-[#7DD19E] border border-[#2E6B47]/50 px-2.5 py-1 font-medium">
               <Unlock className="h-3 w-3" />
-              पूरा अंक: {totalPages} पन्ना
+              पूरा अंक: {effectiveTotalPages} पन्ना
             </span>
           )}
 

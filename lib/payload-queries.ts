@@ -1,9 +1,11 @@
 import { headers } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import { extractDriveFileId, resolveDriveCoverUrl } from "./gdrive";
 import type {
   AuthorRow,
   CategoryRow,
+  MagazineDisplayMode,
   MagazineRow,
   PostFormat,
   PostWithRelations,
@@ -103,6 +105,30 @@ function mapPost(doc: Record<string, unknown>): PostWithRelations {
   };
 }
 
+function resolveMagazineCoverUrl(
+  mediaField: unknown,
+  fallbackUrl: string | null | undefined,
+  slug: string,
+  width: 480 | 800,
+  preferCardSize = false
+): string | null {
+  if (mediaField && typeof mediaField === "object") {
+    const obj = mediaField as {
+      url?: unknown;
+      sizes?: { card?: { url?: unknown } | null } | null;
+    };
+    if (preferCardSize && typeof obj.sizes?.card?.url === "string" && obj.sizes.card.url.length > 0) {
+      return obj.sizes.card.url;
+    }
+    if (typeof obj.url === "string" && obj.url.length > 0) return obj.url;
+  }
+  const driveId = extractDriveFileId(fallbackUrl);
+  if (driveId && slug) {
+    return `/api/reader/magazines/${encodeURIComponent(slug)}/cover?w=${width}&v=${driveId.slice(0, 8)}`;
+  }
+  return resolveDriveCoverUrl(fallbackUrl, width);
+}
+
 function mapMagazine(doc: Record<string, unknown>): MagazineRow {
   const tocRaw = Array.isArray(doc.toc) ? doc.toc : [];
   const toc: TocItem[] = tocRaw
@@ -119,6 +145,17 @@ function mapMagazine(doc: Record<string, unknown>): MagazineRow {
       ? (doc.pdfFile as Record<string, unknown>)
       : null;
 
+  const displayModeRaw = String(doc.displayMode || "auto");
+  const displayMode: MagazineDisplayMode =
+    displayModeRaw === "flipbook" || displayModeRaw === "download" ? displayModeRaw : "auto";
+
+  const categories = Array.isArray(doc.categories)
+    ? doc.categories.map((c) => String(c).trim()).filter(Boolean)
+    : [];
+  const tags = Array.isArray(doc.tags)
+    ? doc.tags.map((t) => String(t).trim()).filter(Boolean)
+    : [];
+
   return {
     id: String(doc.id),
     slug: String(doc.slug || ""),
@@ -127,9 +164,34 @@ function mapMagazine(doc: Record<string, unknown>): MagazineRow {
     volume: doc.volume ? String(doc.volume) : null,
     issueNumber: doc.issueNumber ? String(doc.issueNumber) : null,
     issuePeriod: doc.issuePeriod ? String(doc.issuePeriod) : null,
+    issueYear:
+      doc.issueYear !== null && doc.issueYear !== undefined && Number.isFinite(Number(doc.issueYear))
+        ? Number(doc.issueYear)
+        : null,
+    editors: doc.editors ? String(doc.editors) : null,
+    categories,
+    tags,
+    displayMode,
     issn: doc.issn ? String(doc.issn) : null,
     description: doc.description ? String(doc.description) : null,
-    coverImage: resolveMediaUrl(doc.coverMedia, doc.coverImageUrl as string | null),
+    coverImage: resolveMagazineCoverUrl(
+      doc.coverMedia,
+      doc.coverImageUrl as string | null,
+      String(doc.slug || ""),
+      800,
+      false
+    ),
+    coverImageThumb: resolveMagazineCoverUrl(
+      doc.coverMedia,
+      doc.coverImageUrl as string | null,
+      String(doc.slug || ""),
+      480,
+      true
+    ),
+    driveCoverUrl: extractDriveFileId(doc.coverImageUrl as string | null)
+      ? String(doc.coverImageUrl).trim()
+      : null,
+    drivePdfUrl: doc.drivePdfUrl ? String(doc.drivePdfUrl) : null,
     fullPdfKey: pdfFileObj?.filename ? String(pdfFileObj.filename) : "",
     previewPdfKey: doc.previewPdfKey ? String(doc.previewPdfKey) : "",
     pageCount: Math.max(1, Number(doc.pageCount || 1)),
@@ -317,7 +379,7 @@ export async function getPublishedMagazines(): Promise<MagazineRow[]> {
     collection: "magazines",
     where: { status: { equals: "published" } },
     sort: "-publishedAt",
-    limit: 50,
+    limit: 500,
     depth: 2,
   });
   return res.docs.map((d) => mapMagazine(d as unknown as Record<string, unknown>));

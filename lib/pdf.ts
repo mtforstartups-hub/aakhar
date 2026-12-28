@@ -1,5 +1,10 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { PDFDocument } from "pdf-lib";
+import { DriveAccessError, fetchDrivePdfBytes } from "./gdrive";
+import { getPayloadClient } from "./payload-queries";
 import { readPrivateFile, savePrivateFile } from "./storage";
+import type { MagazineRow } from "./types";
 
 export interface ProcessedPdfResult {
   pageCount: number;
@@ -48,3 +53,97 @@ export async function rebuildPreviewPdf(
     previewPageCount: result.previewPageCount,
   };
 }
+
+/**
+ * Resolves full or preview PDF bytes for either an uploaded local MagazineFile
+ * or a Google Drive PDF link (cached privately on disk on first access).
+ */
+export async function resolveMagazinePdfBytes(
+  magazine: MagazineRow,
+  wantFull: boolean
+): Promise<Buffer | null> {
+  if (magazine.fullPdfKey) {
+    if (wantFull) {
+      const fullPath = path.resolve(
+        /*turbopackIgnore: true*/ process.cwd(),
+        process.env.STORAGE_ROOT || "./storage",
+        "private",
+        "magazine-pdfs",
+        magazine.fullPdfKey
+      );
+      return readFile(fullPath);
+    }
+    if (!magazine.previewPdfKey) return null;
+    return readPrivateFile(magazine.previewPdfKey);
+  }
+
+  if (!magazine.drivePdfUrl) {
+    return null;
+  }
+
+  const cacheKey = `drive-cache/${magazine.id}.pdf`;
+  const previewKey = `previews/${magazine.id}-preview.pdf`;
+
+  let fullBytes: Buffer | null = null;
+  try {
+    fullBytes = await readPrivateFile(cacheKey);
+  } catch {
+    fullBytes = null;
+  }
+
+  if (!fullBytes) {
+    fullBytes = await fetchDrivePdfBytes(magazine.drivePdfUrl);
+    await savePrivateFile(cacheKey, fullBytes);
+  }
+
+  if (wantFull) {
+    if (magazine.pageCount <= 1) {
+      try {
+        const processed = await processMagazinePdf(fullBytes, magazine.freePreviewPages);
+        await savePrivateFile(previewKey, processed.previewBytes);
+        const payload = await getPayloadClient();
+        await payload.update({
+          collection: "magazines",
+          id: magazine.id,
+          data: {
+            pageCount: processed.pageCount,
+            freePreviewPages: processed.previewPageCount,
+            previewPdfKey: previewKey,
+          },
+          overrideAccess: true,
+          context: { skipPdfProcess: true },
+        });
+      } catch {
+        // Non-fatal metadata refresh
+      }
+    }
+    return fullBytes;
+  }
+
+  // Preview requested for Drive-backed paid magazine
+  try {
+    return await readPrivateFile(previewKey);
+  } catch {
+    const processed = await processMagazinePdf(fullBytes, magazine.freePreviewPages);
+    await savePrivateFile(previewKey, processed.previewBytes);
+    try {
+      const payload = await getPayloadClient();
+      await payload.update({
+        collection: "magazines",
+        id: magazine.id,
+        data: {
+          pageCount: processed.pageCount,
+          freePreviewPages: processed.previewPageCount,
+          previewPdfKey: previewKey,
+        },
+        overrideAccess: true,
+        context: { skipPdfProcess: true },
+      });
+    } catch {
+      // Non-fatal metadata refresh
+    }
+    return Buffer.from(processed.previewBytes);
+  }
+}
+
+export { DriveAccessError };
