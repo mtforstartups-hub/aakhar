@@ -20,7 +20,11 @@ export const MagazineFiles: CollectionConfig = {
     delete: isStaff,
   },
   upload: {
-    staticDir: path.resolve(process.cwd(), "storage/private/magazine-pdfs"),
+    staticDir: path.resolve(
+      /*turbopackIgnore: true*/ process.cwd(),
+      process.env.STORAGE_ROOT || "./storage",
+      "private/magazine-pdfs"
+    ),
     mimeTypes: ["application/pdf"],
   },
   fields: [

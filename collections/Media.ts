@@ -14,7 +14,11 @@ export const Media: CollectionConfig = {
     delete: isStaff,
   },
   upload: {
-    staticDir: path.resolve(process.cwd(), "storage/media"),
+    staticDir: path.resolve(
+      /*turbopackIgnore: true*/ process.cwd(),
+      process.env.STORAGE_ROOT || "./storage",
+      "media"
+    ),
     mimeTypes: ["image/*"],
     imageSizes: [
       { name: "thumbnail", width: 480, height: 320, crop: "center" },

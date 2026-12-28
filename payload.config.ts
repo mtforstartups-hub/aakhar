@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
@@ -19,6 +20,15 @@ import { Subscribers } from "./collections/Subscribers";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+
+const databaseUrl = process.env.DATABASE_URL || "file:./storage/aakhar.db";
+if (databaseUrl.startsWith("file:")) {
+  const rawDbPath = databaseUrl.slice("file:".length);
+  const resolvedDbPath = path.isAbsolute(rawDbPath)
+    ? rawDbPath
+    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), rawDbPath);
+  mkdirSync(path.dirname(resolvedDbPath), { recursive: true });
+}
 
 export default buildConfig({
   admin: {
@@ -50,7 +60,7 @@ export default buildConfig({
   },
   db: sqliteAdapter({
     client: {
-      url: process.env.DATABASE_URL || "file:./storage/aakhar.db",
+      url: databaseUrl,
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
     },
     push: true,
