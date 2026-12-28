@@ -14,14 +14,21 @@ export function BrandMark({ size = "md", href = "/" }: BrandMarkProps) {
 
   const content = (
     <span
-      className={`aakhar-emblem-wrap inline-flex items-center justify-center aspect-square shrink-0 rounded-xl border border-transparent p-1 transition-[transform,background-color,border-color,box-shadow] duration-200 hover:scale-[1.02] ${sizeClasses[size]}`}
+      className={`inline-flex items-center justify-center aspect-square shrink-0 transition-transform duration-200 hover:scale-[1.02] ${sizeClasses[size]}`}
     >
       <img
         src="/brand/aakhar-emblem.svg"
         alt="आखर भोजपुरी"
         width={150}
         height={150}
-        className="h-full w-full aspect-square object-contain block"
+        className="aakhar-emblem-light h-full w-full aspect-square object-contain block"
+      />
+      <img
+        src="/brand/aakhar-emblem-dark.svg"
+        alt="आखर भोजपुरी"
+        width={150}
+        height={150}
+        className="aakhar-emblem-dark h-full w-full aspect-square object-contain"
       />
     </span>
   );
