@@ -71,6 +71,8 @@ export interface Config {
     magazines: Magazine;
     'magazine-files': MagazineFile;
     'magazine-leads': MagazineLead;
+    books: Book;
+    'book-leads': BookLead;
     authors: Author;
     categories: Category;
     media: Media;
@@ -90,6 +92,8 @@ export interface Config {
     magazines: MagazinesSelect<false> | MagazinesSelect<true>;
     'magazine-files': MagazineFilesSelect<false> | MagazineFilesSelect<true>;
     'magazine-leads': MagazineLeadsSelect<false> | MagazineLeadsSelect<true>;
+    books: BooksSelect<false> | BooksSelect<true>;
+    'book-leads': BookLeadsSelect<false> | BookLeadsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -345,6 +349,58 @@ export interface MagazineLead {
   createdAt: string;
 }
 /**
+ * किताब-घर खातिर भोजपुरी पुस्तक संग्रह (PDF / Google Drive लिंक)।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books".
+ */
+export interface Book {
+  id: number;
+  title: string;
+  slug: string;
+  subtitle?: string | null;
+  authorCredit?: string | null;
+  genre?: string | null;
+  uploadYear?: number | null;
+  /**
+   * हर श्रेणी लिख के Enter दबाईं (जइसे: किताब, लेखक, उपन्यास)
+   */
+  categories?: string[] | null;
+  /**
+   * हर टैग लिख के Enter दबाईं
+   */
+  tags?: string[] | null;
+  coverMedia?: (number | null) | Media;
+  coverImageUrl?: string | null;
+  /**
+   * सीधे PDF URL भा Google Drive शेयर लिंक पेस्ट करीं।
+   */
+  pdfUrl: string;
+  description?: string | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * किताब-घर PDF डाउनलोड खातिर पाठक के विवरण आ सदस्यता विकल्प।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "book-leads".
+ */
+export interface BookLead {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  book: number | Book;
+  joinedNewsletter?: boolean | null;
+  joinedWhatsApp?: boolean | null;
+  status?: ('step1' | 'completed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * इहाँ से कवनो पाठक के सशुल्क ई-पत्रिका के पूरा पहुँच दीं भा हटाईं।
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -412,7 +468,7 @@ export interface Subscriber {
   name?: string | null;
   phone?: string | null;
   joinedWhatsApp?: boolean | null;
-  source?: ('newsletter' | 'magazine-download') | null;
+  source?: ('newsletter' | 'magazine-download' | 'book-download') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -466,6 +522,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'magazine-leads';
         value: number | MagazineLead;
+      } | null)
+    | ({
+        relationTo: 'books';
+        value: number | Book;
+      } | null)
+    | ({
+        relationTo: 'book-leads';
+        value: number | BookLead;
       } | null)
     | ({
         relationTo: 'authors';
@@ -636,6 +700,43 @@ export interface MagazineLeadsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   magazine?: T;
+  joinedNewsletter?: T;
+  joinedWhatsApp?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "books_select".
+ */
+export interface BooksSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  subtitle?: T;
+  authorCredit?: T;
+  genre?: T;
+  uploadYear?: T;
+  categories?: T;
+  tags?: T;
+  coverMedia?: T;
+  coverImageUrl?: T;
+  pdfUrl?: T;
+  description?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "book-leads_select".
+ */
+export interface BookLeadsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  book?: T;
   joinedNewsletter?: T;
   joinedWhatsApp?: T;
   status?: T;

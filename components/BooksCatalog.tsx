@@ -1,0 +1,622 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { MagazineCoverImage } from "./MagazineCoverImage";
+import { MagazineDownloadModal } from "./MagazineDownloadModal";
+import type { BookRow } from "@/lib/types";
+
+interface BooksCatalogProps {
+  books: BookRow[];
+  initialUser?: { name: string; email: string } | null;
+}
+
+type SortOrder = "newest" | "oldest" | "title";
+
+const BOOKS_PAGE_SIZE = 12;
+
+function getPaginationSlots(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const slots: Array<number | "ellipsis"> = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) slots.push("ellipsis");
+  for (let i = start; i <= end; i++) slots.push(i);
+  if (end < total - 1) slots.push("ellipsis");
+  slots.push(total);
+  return slots;
+}
+
+export function BooksCatalog({ books, initialUser }: BooksCatalogProps) {
+  const [search, setSearch] = useState("");
+  const [categorySearch, setCategorySearch] = useState("");
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedYears, setSelectedYears] = useState<number[]>([]);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("newest");
+  const [page, setPage] = useState(1);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [activeBook, setActiveBook] = useState<BookRow | null>(null);
+  const catalogTopRef = useRef<HTMLDivElement | null>(null);
+
+  const genreOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const book of books) {
+      if (book.genre) {
+        counts.set(book.genre, (counts.get(book.genre) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [books]);
+
+  const tagOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const book of books) {
+      for (const tag of book.tags) {
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [books]);
+
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const book of books) {
+      for (const cat of book.categories) {
+        counts.set(cat, (counts.get(cat) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [books]);
+
+  const visibleCategoryOptions = useMemo(() => {
+    const q = categorySearch.trim().toLowerCase();
+    if (!q) return categoryOptions;
+    return categoryOptions.filter(([cat]) => cat.toLowerCase().includes(q));
+  }, [categoryOptions, categorySearch]);
+
+  const yearOptions = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const book of books) {
+      if (book.uploadYear) {
+        counts.set(book.uploadYear, (counts.get(book.uploadYear) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries()).sort((a, b) => b[0] - a[0]);
+  }, [books]);
+
+  const filteredBooks = useMemo(() => {
+    const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+    const list = books.filter((book) => {
+      if (selectedGenres.length > 0 && (!book.genre || !selectedGenres.includes(book.genre))) {
+        return false;
+      }
+
+      if (selectedTags.length > 0 && !selectedTags.some((tag) => book.tags.includes(tag))) {
+        return false;
+      }
+
+      if (
+        selectedCategories.length > 0 &&
+        !selectedCategories.every((cat) => book.categories.includes(cat))
+      ) {
+        return false;
+      }
+
+      if (
+        selectedYears.length > 0 &&
+        (!book.uploadYear || !selectedYears.includes(book.uploadYear))
+      ) {
+        return false;
+      }
+
+      if (tokens.length > 0) {
+        const hay = [
+          book.title,
+          book.subtitle || "",
+          book.authorCredit || "",
+          book.genre || "",
+          book.uploadYear ? String(book.uploadYear) : "",
+          ...book.categories,
+          ...book.tags,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!tokens.every((t) => hay.includes(t))) return false;
+      }
+
+      return true;
+    });
+
+    if (sortOrder === "oldest") {
+      return [...list].reverse();
+    }
+    if (sortOrder === "title") {
+      return [...list].sort((a, b) => a.title.localeCompare(b.title, "hi"));
+    }
+    return list;
+  }, [books, selectedGenres, selectedTags, selectedCategories, selectedYears, search, sortOrder]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBooks.length / BOOKS_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * BOOKS_PAGE_SIZE;
+  const paginatedBooks = filteredBooks.slice(startIdx, startIdx + BOOKS_PAGE_SIZE);
+  const rangeStart = filteredBooks.length > 0 ? startIdx + 1 : 0;
+  const rangeEnd = Math.min(startIdx + BOOKS_PAGE_SIZE, filteredBooks.length);
+  const paginationSlots = getPaginationSlots(safePage, totalPages);
+
+  function goToPage(nextPage: number) {
+    const clamped = Math.max(1, Math.min(totalPages, nextPage));
+    setPage(clamped);
+    catalogTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  const activeFilterCount =
+    (search.trim() ? 1 : 0) +
+    selectedGenres.length +
+    selectedTags.length +
+    selectedCategories.length +
+    selectedYears.length +
+    (sortOrder !== "newest" ? 1 : 0);
+
+  function resetAllFilters() {
+    setSearch("");
+    setCategorySearch("");
+    setSelectedGenres([]);
+    setSelectedTags([]);
+    setSelectedCategories([]);
+    setSelectedYears([]);
+    setSortOrder("newest");
+    setPage(1);
+  }
+
+  function toggleGenre(genre: string) {
+    setSelectedGenres((prev) =>
+      prev.includes(genre) ? prev.filter((g) => g !== genre) : [...prev, genre]
+    );
+    setPage(1);
+  }
+
+  function toggleTag(tag: string) {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+    setPage(1);
+  }
+
+  function toggleCategory(cat: string) {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+    setPage(1);
+  }
+
+  function toggleYear(year: number) {
+    setSelectedYears((prev) =>
+      prev.includes(year) ? prev.filter((y) => y !== year) : [...prev, year]
+    );
+    setPage(1);
+  }
+
+  const filterSidebarContent = (
+    <div className="space-y-6">
+      {/* Search */}
+      <div className="space-y-2">
+        <label htmlFor="book-search" className="block text-xs font-semibold text-ink">
+          खोजीं <span className="font-normal text-ink-muted">(Search)</span>
+        </label>
+        <div className="relative">
+          <Search className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="book-search"
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="किताब, लेखक, विधा, वर्ष…"
+            className="w-full rounded-md border border-border-strong bg-pure pl-9 pr-3 py-2 text-sm text-ink focus:border-gerua focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {/* Genres */}
+      {genreOptions.length > 0 && (
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-xs font-semibold text-ink">
+            विधा <span className="font-normal text-ink-muted">(Genre)</span>
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {genreOptions.map(([genre, count]) => {
+              const active = selectedGenres.includes(genre);
+              return (
+                <button
+                  key={genre}
+                  type="button"
+                  onClick={() => toggleGenre(genre)}
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-gerua text-pure border-gerua"
+                      : "bg-pure text-ink-secondary border-border-strong hover:border-gerua hover:text-gerua"
+                  }`}
+                >
+                  {genre} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Year */}
+      {yearOptions.length > 0 && (
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-xs font-semibold text-ink">
+            वर्ष <span className="font-normal text-ink-muted">(Year)</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {yearOptions.map(([year, count]) => {
+              const active = selectedYears.includes(year);
+              return (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() => toggleYear(year)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium border transition-colors tabular-nums cursor-pointer ${
+                    active
+                      ? "bg-ink text-paper border-ink"
+                      : "bg-pure text-ink-secondary border-border-strong hover:border-gerua hover:text-gerua"
+                  }`}
+                >
+                  {year} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Tags */}
+      {tagOptions.length > 0 && (
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-xs font-semibold text-ink">
+            टैग <span className="font-normal text-ink-muted">(Tags)</span>
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {tagOptions.map(([tag, count]) => {
+              const active = selectedTags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleTag(tag)}
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? "bg-gerua text-pure border-gerua"
+                      : "bg-pure text-ink-secondary border-border-strong hover:border-gerua hover:text-gerua"
+                  }`}
+                >
+                  {tag} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Categories & Authors */}
+      {categoryOptions.length > 0 && (
+        <div className="space-y-2 border-t border-border-subtle pt-4">
+          <p className="text-xs font-semibold text-ink">
+            श्रेणी आ लेखक <span className="font-normal text-ink-muted">(Categories)</span>
+          </p>
+          <input
+            type="text"
+            value={categorySearch}
+            onChange={(e) => setCategorySearch(e.target.value)}
+            placeholder="श्रेणी / लेखक छांटीं…"
+            className="w-full rounded-md border border-border-subtle bg-pure px-2.5 py-1.5 text-xs text-ink focus:border-gerua focus:outline-none"
+          />
+          <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+            {visibleCategoryOptions.map(([cat, count]) => {
+              const checked = selectedCategories.includes(cat);
+              return (
+                <label
+                  key={cat}
+                  className="flex items-center justify-between gap-2 text-xs text-ink-secondary hover:text-ink cursor-pointer py-0.5"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleCategory(cat)}
+                      className="h-3.5 w-3.5 accent-[#B33A22] shrink-0"
+                    />
+                    <span className="truncate">{cat}</span>
+                  </span>
+                  <span className="text-ink-muted tabular-nums shrink-0">{count}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Sort */}
+      <div className="space-y-2 border-t border-border-subtle pt-4">
+        <label htmlFor="book-sort" className="block text-xs font-semibold text-ink">
+          क्रम <span className="font-normal text-ink-muted">(Sort)</span>
+        </label>
+        <select
+          id="book-sort"
+          value={sortOrder}
+          onChange={(e) => {
+            setSortOrder(e.target.value as SortOrder);
+            setPage(1);
+          }}
+          className="w-full rounded-md border border-border-strong bg-pure px-3 py-2 text-xs font-medium text-ink focus:border-gerua focus:outline-none cursor-pointer"
+        >
+          <option value="newest">नवीनतम पहिले (Newest First)</option>
+          <option value="oldest">पुरान पहिले (Oldest First)</option>
+          <option value="title">शीर्षक अनुसार (Title A–Z)</option>
+        </select>
+      </div>
+
+      {activeFilterCount > 0 && (
+        <button
+          type="button"
+          onClick={resetAllFilters}
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-border-strong bg-paper px-3 py-2 text-xs font-semibold text-gerua hover:bg-gerua hover:text-pure transition-colors cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          सब फ़िल्टर हटाईं ({activeFilterCount})
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col lg:flex-row gap-8 items-start">
+      {/* Mobile Filter Toggle */}
+      <div className="w-full lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+          className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink cursor-pointer"
+        >
+          <SlidersHorizontal className="h-4 w-4 text-gerua" />
+          <span>फ़िल्टर ({activeFilterCount})</span>
+        </button>
+        {mobileFiltersOpen && (
+          <div className="mt-3 rounded-xl border border-border-strong bg-surface p-5">
+            {filterSidebarContent}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Sticky Left Filter Sidebar */}
+      <aside className="hidden lg:block w-72 xl:w-80 shrink-0 lg:sticky lg:top-20 rounded-xl border border-border-strong bg-surface p-5">
+        <div className="flex items-center justify-between border-b border-border-strong pb-3 mb-4">
+          <h2 className="font-display font-bold text-lg text-ink inline-flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-gerua" />
+            फ़िल्टर
+          </h2>
+          {activeFilterCount > 0 && (
+            <span className="rounded-full bg-gerua text-pure px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+              {activeFilterCount}
+            </span>
+          )}
+        </div>
+        {filterSidebarContent}
+      </aside>
+
+      {/* Right Catalog Grid */}
+      <div ref={catalogTopRef} className="flex-1 min-w-0 w-full space-y-6 scroll-mt-24">
+        {/* Active Summary Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
+          <p className="text-sm text-ink-secondary tabular-nums">
+            कुल <strong className="text-ink">{filteredBooks.length}</strong> पुस्तक{" "}
+            {filteredBooks.length > 0 && `(${rangeStart}–${rangeEnd} देखावल जा रहल बा)`} · डाउनलोड
+            खातिर क्लिक करीं
+          </p>
+
+          {activeFilterCount > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedGenres.map((g) => (
+                <button
+                  key={`g-${g}`}
+                  type="button"
+                  onClick={() => toggleGenre(g)}
+                  className="inline-flex items-center gap-1 rounded-full bg-gerua-soft border border-gerua/30 px-2.5 py-0.5 text-xs text-gerua cursor-pointer"
+                >
+                  {g} <X className="h-3 w-3" />
+                </button>
+              ))}
+              {selectedYears.map((y) => (
+                <button
+                  key={`y-${y}`}
+                  type="button"
+                  onClick={() => toggleYear(y)}
+                  className="inline-flex items-center gap-1 rounded-full bg-surface border border-border-strong px-2.5 py-0.5 text-xs text-ink hover:border-gerua cursor-pointer"
+                >
+                  {y} <X className="h-3 w-3" />
+                </button>
+              ))}
+              {selectedTags.map((t) => (
+                <button
+                  key={`t-${t}`}
+                  type="button"
+                  onClick={() => toggleTag(t)}
+                  className="inline-flex items-center gap-1 rounded-full bg-gerua-soft border border-gerua/30 px-2.5 py-0.5 text-xs text-gerua cursor-pointer"
+                >
+                  {t} <X className="h-3 w-3" />
+                </button>
+              ))}
+              {selectedCategories.map((c) => (
+                <button
+                  key={`c-${c}`}
+                  type="button"
+                  onClick={() => toggleCategory(c)}
+                  className="inline-flex items-center gap-1 rounded-full bg-surface border border-border-strong px-2.5 py-0.5 text-xs text-ink hover:border-gerua cursor-pointer"
+                >
+                  {c} <X className="h-3 w-3" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {filteredBooks.length === 0 ? (
+          <div className="rounded-xl border border-border-subtle bg-surface p-12 text-center space-y-3">
+            <p className="font-display text-2xl text-ink">कवनो पुस्तक ना मिलल।</p>
+            <p className="text-sm text-ink-secondary">
+              कृपया दोसर खोज शब्द भा फ़िल्टर चुनीं।
+            </p>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-gerua px-4 py-2 text-xs font-semibold text-pure hover:bg-gerua-hover cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              सब फ़िल्टर हटाईं
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">
+              {paginatedBooks.map((book) => {
+                const cardTag =
+                  book.tags.find((t) => t.trim() !== "किताब") || book.genre || null;
+                return (
+                  <button
+                    key={book.id}
+                    type="button"
+                    onClick={() => setActiveBook(book)}
+                    className="group text-left rounded-lg border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-gerua transition-colors shadow-xs cursor-pointer"
+                  >
+                    <div className="relative w-full aspect-[3/4] bg-paper overflow-hidden border-b border-border-subtle">
+                      <MagazineCoverImage
+                        src={book.coverImageThumb || book.coverImage}
+                        alt={book.title}
+                        issueNumber={book.uploadYear ? String(book.uploadYear) : "किताब"}
+                        issuePeriod={book.genre || "पुस्तक"}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        compact
+                      />
+                      <span className="absolute bottom-2 right-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink/85 text-pure opacity-90 group-hover:bg-gerua transition-colors">
+                        <Download className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                    <div className="p-3.5 flex flex-col gap-2 w-full">
+                      <h3 className="font-display font-semibold text-sm sm:text-base leading-[1.35] text-ink group-hover:text-gerua line-clamp-2">
+                        {book.title}
+                      </h3>
+                      {cardTag && (
+                        <span className="self-start rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
+                          {cardTag}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Books Pagination"
+                className="pt-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4"
+              >
+                <p className="text-xs text-ink-muted tabular-nums">
+                  पृष्ठ <strong className="text-ink">{safePage}</strong> / {totalPages} ·{" "}
+                  {rangeStart}–{rangeEnd} / {filteredBooks.length}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(safePage - 1)}
+                    disabled={safePage <= 1}
+                    className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>पिछला</span>
+                  </button>
+
+                  {paginationSlots.map((slot, idx) =>
+                    slot === "ellipsis" ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-2 text-xs text-ink-muted select-none"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => goToPage(slot)}
+                        aria-current={slot === safePage ? "page" : undefined}
+                        className={`min-w-8 h-8 px-2.5 rounded-md border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                          slot === safePage
+                            ? "bg-gerua text-pure border-gerua"
+                            : "bg-pure text-ink-secondary border-border-strong hover:border-gerua hover:text-gerua"
+                        }`}
+                      >
+                        {slot}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(safePage + 1)}
+                    disabled={safePage >= totalPages}
+                    className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
+                  >
+                    <span>अगिला</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </nav>
+            )}
+          </>
+        )}
+      </div>
+
+      <MagazineDownloadModal
+        magazine={
+          activeBook
+            ? {
+                id: activeBook.id,
+                slug: activeBook.slug,
+                title: activeBook.title,
+                tags: activeBook.tags,
+                coverImage: activeBook.coverImage,
+                coverImageThumb: activeBook.coverImageThumb,
+                issueNumber: activeBook.uploadYear ? String(activeBook.uploadYear) : "किताब",
+                issuePeriod: activeBook.genre || "पुस्तक",
+              }
+            : null
+        }
+        initialUser={initialUser}
+        apiBasePath="/api/reader/books"
+        skipTag="किताब"
+        onClose={() => setActiveBook(null)}
+      />
+    </div>
+  );
+}

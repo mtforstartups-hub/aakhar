@@ -12,11 +12,23 @@ import {
   X,
 } from "lucide-react";
 import { MagazineCoverImage } from "./MagazineCoverImage";
-import type { MagazineRow } from "@/lib/types";
+
+export interface DownloadModalItem {
+  id: string;
+  slug: string;
+  title: string;
+  tags: string[];
+  coverImage?: string | null;
+  coverImageThumb?: string | null;
+  issueNumber?: string | null;
+  issuePeriod?: string | null;
+}
 
 interface MagazineDownloadModalProps {
-  magazine: MagazineRow | null;
+  magazine: DownloadModalItem | null;
   initialUser?: { name: string; email: string } | null;
+  apiBasePath?: string;
+  skipTag?: string;
   onClose: () => void;
 }
 
@@ -96,6 +108,8 @@ function triggerBrowserDownload(url: string, filename: string) {
 export function MagazineDownloadModal({
   magazine,
   initialUser,
+  apiBasePath = "/api/reader/magazines",
+  skipTag = "आखर",
   onClose,
 }: MagazineDownloadModalProps) {
   const [step, setStep] = useState<ModalStep>(1);
@@ -110,7 +124,7 @@ export function MagazineDownloadModal({
   const [error, setError] = useState("");
 
   const [downloadUrl, setDownloadUrl] = useState("");
-  const [directDriveUrl, setDirectDriveUrl] = useState("");
+  const [directUrl, setDirectUrl] = useState("");
   const [whatsappUrl, setWhatsappUrl] = useState(
     process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL || ""
   );
@@ -123,7 +137,7 @@ export function MagazineDownloadModal({
     if (!magazine) return;
 
     let cancelled = false;
-    const activeMag = magazine;
+    const activeItem = magazine;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -136,7 +150,7 @@ export function MagazineDownloadModal({
     setSubmitting(false);
     setError("");
     setDownloadUrl("");
-    setDirectDriveUrl("");
+    setDirectUrl("");
     setDownloadMessage("");
 
     async function probeAndStartDownload(url: string, slug: string) {
@@ -176,7 +190,7 @@ export function MagazineDownloadModal({
       (async () => {
         try {
           const res = await fetch(
-            `/api/reader/magazines/${encodeURIComponent(activeMag.slug)}/lead`,
+            `${apiBasePath}/${encodeURIComponent(activeItem.slug)}/lead`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -208,6 +222,7 @@ export function MagazineDownloadModal({
           const data = (await res.json()) as {
             ok?: boolean;
             downloadUrl?: string;
+            directUrl?: string | null;
             directDriveUrl?: string | null;
             whatsappChannelUrl?: string;
             error?: string;
@@ -220,9 +235,10 @@ export function MagazineDownloadModal({
           }
 
           setDownloadUrl(data.downloadUrl);
-          if (data.directDriveUrl) setDirectDriveUrl(data.directDriveUrl);
+          const resolvedDirect = data.directUrl || data.directDriveUrl || "";
+          if (resolvedDirect) setDirectUrl(resolvedDirect);
           if (data.whatsappChannelUrl) setWhatsappUrl(data.whatsappChannelUrl);
-          await probeAndStartDownload(data.downloadUrl, activeMag.slug);
+          await probeAndStartDownload(data.downloadUrl, activeItem.slug);
         } catch {
           if (cancelled) return;
           setDownloadState("error");
@@ -245,9 +261,12 @@ export function MagazineDownloadModal({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [magazine, initialUser, onClose]);
+  }, [magazine, initialUser, apiBasePath, onClose]);
 
   if (!magazine) return null;
+
+  const isDriveDirect = /drive\.google\.com|googleusercontent\.com/i.test(directUrl);
+  const modalTag = magazine.tags.find((t) => t.trim() !== skipTag);
 
   function handleResetSavedProfile() {
     clearSavedLead();
@@ -255,7 +274,7 @@ export function MagazineDownloadModal({
     setStep(1);
     setDownloadState("idle");
     setDownloadUrl("");
-    setDirectDriveUrl("");
+    setDirectUrl("");
     setDownloadMessage("");
     setError("");
     setLeadId("");
@@ -274,7 +293,7 @@ export function MagazineDownloadModal({
 
     try {
       const res = await fetch(
-        `/api/reader/magazines/${encodeURIComponent(magazine.slug)}/lead`,
+        `${apiBasePath}/${encodeURIComponent(magazine.slug)}/lead`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -303,7 +322,7 @@ export function MagazineDownloadModal({
 
     try {
       const res = await fetch(
-        `/api/reader/magazines/${encodeURIComponent(magazine.slug)}/lead`,
+        `${apiBasePath}/${encodeURIComponent(magazine.slug)}/lead`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -318,6 +337,7 @@ export function MagazineDownloadModal({
       const data = (await res.json()) as {
         ok?: boolean;
         downloadUrl?: string;
+        directUrl?: string | null;
         directDriveUrl?: string | null;
         whatsappChannelUrl?: string;
         error?: string;
@@ -327,7 +347,7 @@ export function MagazineDownloadModal({
         return;
       }
 
-      // Remember reader in browser for 30 days for instant repeat downloads
+      // Remember reader in browser for 30 days across both E-Patrika & Kitab-Ghar
       writeSavedLead({
         name: name.trim(),
         email: email.trim().toLowerCase(),
@@ -338,7 +358,8 @@ export function MagazineDownloadModal({
       });
 
       setDownloadUrl(data.downloadUrl);
-      if (data.directDriveUrl) setDirectDriveUrl(data.directDriveUrl);
+      const resolvedDirect = data.directUrl || data.directDriveUrl || "";
+      if (resolvedDirect) setDirectUrl(resolvedDirect);
       if (data.whatsappChannelUrl) setWhatsappUrl(data.whatsappChannelUrl);
       setStep(3);
       setDownloadState("checking");
@@ -405,9 +426,9 @@ export function MagazineDownloadModal({
             >
               {magazine.title}
             </h2>
-            {magazine.tags[0] && (
+            {modalTag && (
               <span className="mt-1.5 inline-block rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
-                {magazine.tags[0]}
+                {modalTag}
               </span>
             )}
           </div>
@@ -426,8 +447,8 @@ export function MagazineDownloadModal({
           {step === 1 && (
             <form onSubmit={handleStep1Submit} className="space-y-4">
               <p className="text-sm text-ink-secondary leading-[1.7]">
-                ई अंक के पूरा PDF डाउनलोड करे खातिर एक बेर आपन नाम, ईमेल आ फ़ोन नंबर दीं। अगिला
-                बेर से डाउनलोड तुरंत शुरू हो जाई।
+                ई पूरा PDF डाउनलोड करे खातिर एक बेर आपन नाम, ईमेल आ फ़ोन नंबर दीं। अगिला बेर
+                से डाउनलोड तुरंत शुरू हो जाई।
               </p>
 
               <div className="space-y-1.5">
@@ -495,8 +516,8 @@ export function MagazineDownloadModal({
           {step === 2 && (
             <form onSubmit={handleStep2Submit} className="space-y-4">
               <p className="text-sm text-ink-secondary leading-[1.7]">
-                का रउआ नयका अंक, साहित्यिक आयोजन आ खास रचना के सूचना पावे खातिर आखर से जुड़ल
-                चाहब?
+                का रउआ नयका अंक, किताब, साहित्यिक आयोजन आ खास रचना के सूचना पावे खातिर आखर से
+                जुड़ल चाहब?
               </p>
 
               <div className="space-y-3">
@@ -513,7 +534,7 @@ export function MagazineDownloadModal({
                       आखर ईमेल समाचार पत्रिका (Newsletter) से जुड़ीं
                     </span>
                     <p className="text-xs text-ink-muted">
-                      हर नयका अंक आ चुनल भोजपुरी साहित्य सीधे ईमेल पर।
+                      हर नयका अंक, पुस्तक आ चुनल भोजपुरी साहित्य सीधे ईमेल पर।
                     </p>
                   </div>
                 </label>
@@ -624,15 +645,15 @@ export function MagazineDownloadModal({
                   </a>
                 )}
 
-                {directDriveUrl && (
+                {directUrl && (
                   <a
-                    href={directDriveUrl}
+                    href={directUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-border-strong bg-pure px-4 py-2.5 text-sm font-medium text-ink hover:border-gerua hover:text-gerua transition-colors"
                   >
                     <ExternalLink className="h-4 w-4" />
-                    <span>Google Drive पर खोलीं</span>
+                    <span>{isDriveDirect ? "Google Drive पर खोलीं" : "सीधे लिंक से खोलीं"}</span>
                   </a>
                 )}
               </div>

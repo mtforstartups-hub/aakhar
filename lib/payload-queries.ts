@@ -4,6 +4,7 @@ import config from "@payload-config";
 import { extractDriveFileId, resolveDriveCoverUrl } from "./gdrive";
 import type {
   AuthorRow,
+  BookRow,
   CategoryRow,
   MagazineDisplayMode,
   MagazineRow,
@@ -373,6 +374,76 @@ export async function getPostsByAuthor(authorId: string): Promise<PostWithRelati
   return res.docs.map((d) => mapPost(d as unknown as Record<string, unknown>));
 }
 
+function normalizeWpUrl(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("http://bhojpurisahityangan.com/")) {
+    return trimmed.replace("http://", "https://");
+  }
+  return trimmed;
+}
+
+function resolveBookCoverUrl(
+  mediaField: unknown,
+  fallbackUrl: string | null | undefined,
+  slug: string,
+  width: 480 | 800,
+  preferCardSize = false
+): string | null {
+  if (mediaField && typeof mediaField === "object") {
+    const obj = mediaField as {
+      url?: unknown;
+      sizes?: { card?: { url?: unknown } | null } | null;
+    };
+    if (preferCardSize && typeof obj.sizes?.card?.url === "string" && obj.sizes.card.url.length > 0) {
+      return obj.sizes.card.url;
+    }
+    if (typeof obj.url === "string" && obj.url.length > 0) return obj.url;
+  }
+  const driveId = extractDriveFileId(fallbackUrl);
+  if (driveId && slug) {
+    return `/api/reader/books/${encodeURIComponent(slug)}/cover?w=${width}&v=${driveId.slice(0, 8)}`;
+  }
+  const normalized = normalizeWpUrl(fallbackUrl);
+  return normalized || null;
+}
+
+function mapBook(doc: Record<string, unknown>): BookRow {
+  const slug = String(doc.slug || "");
+  const coverUrlRaw = doc.coverImageUrl as string | null | undefined;
+  const categories = Array.isArray(doc.categories)
+    ? doc.categories.map((c) => String(c).trim()).filter(Boolean)
+    : [];
+  const tags = Array.isArray(doc.tags)
+    ? doc.tags.map((t) => String(t).trim()).filter(Boolean)
+    : [];
+
+  return {
+    id: String(doc.id),
+    slug,
+    title: String(doc.title || ""),
+    subtitle: doc.subtitle ? String(doc.subtitle) : null,
+    authorCredit: doc.authorCredit ? String(doc.authorCredit) : null,
+    genre: doc.genre ? String(doc.genre) : null,
+    uploadYear:
+      doc.uploadYear !== null &&
+      doc.uploadYear !== undefined &&
+      Number.isFinite(Number(doc.uploadYear))
+        ? Number(doc.uploadYear)
+        : null,
+    categories,
+    tags,
+    coverImage: resolveBookCoverUrl(doc.coverMedia, coverUrlRaw, slug, 800, false),
+    coverImageThumb: resolveBookCoverUrl(doc.coverMedia, coverUrlRaw, slug, 480, true),
+    driveCoverUrl: extractDriveFileId(coverUrlRaw) ? String(coverUrlRaw).trim() : null,
+    pdfUrl: normalizeWpUrl(doc.pdfUrl ? String(doc.pdfUrl) : ""),
+    description: doc.description ? String(doc.description) : null,
+    status: (doc.status as BookRow["status"]) || "draft",
+    publishedAt: doc.publishedAt ? String(doc.publishedAt) : null,
+    createdAt: String(doc.createdAt || ""),
+  };
+}
+
 export async function getPublishedMagazines(): Promise<MagazineRow[]> {
   const payload = await getPayloadClient();
   const res = await payload.find({
@@ -395,6 +466,30 @@ export async function getMagazineBySlug(slug: string): Promise<MagazineRow | nul
     overrideAccess: true,
   });
   return res.docs[0] ? mapMagazine(res.docs[0] as unknown as Record<string, unknown>) : null;
+}
+
+export async function getPublishedBooks(): Promise<BookRow[]> {
+  const payload = await getPayloadClient();
+  const res = await payload.find({
+    collection: "books",
+    where: { status: { equals: "published" } },
+    sort: "-publishedAt",
+    limit: 500,
+    depth: 1,
+  });
+  return res.docs.map((d) => mapBook(d as unknown as Record<string, unknown>));
+}
+
+export async function getBookBySlug(slug: string): Promise<BookRow | null> {
+  const payload = await getPayloadClient();
+  const res = await payload.find({
+    collection: "books",
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 1,
+    overrideAccess: true,
+  });
+  return res.docs[0] ? mapBook(res.docs[0] as unknown as Record<string, unknown>) : null;
 }
 
 export async function userHasMagazineAccess(

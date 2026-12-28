@@ -102,6 +102,26 @@ export interface MagazineRow {
   createdAt: string;
 }
 
+export interface BookRow {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  authorCredit: string | null;
+  genre: string | null;
+  uploadYear: number | null;
+  categories: string[];
+  tags: string[];
+  coverImage: string | null;
+  coverImageThumb: string | null;
+  driveCoverUrl: string | null;
+  pdfUrl: string;
+  description: string | null;
+  status: MagazineStatus;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
 export interface MediaRow {
   id: string;
   filename: string;

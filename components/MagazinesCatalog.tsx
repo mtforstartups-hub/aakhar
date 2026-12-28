@@ -588,36 +588,41 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">
-                  {paginatedArchiveMagazines.map((mag) => (
-                    <button
-                      key={mag.id}
-                      type="button"
-                      onClick={() => setActiveDownloadMag(mag)}
-                      className="group text-left rounded-lg border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-gerua transition-colors shadow-xs cursor-pointer"
-                    >
-                      <div className="relative w-full aspect-[3/4] bg-paper overflow-hidden border-b border-border-subtle">
-                        <MagazineCoverImage
-                          src={mag.coverImageThumb || mag.coverImage}
-                          alt={mag.title}
-                          issueNumber={mag.issueNumber}
-                          issuePeriod={mag.issuePeriod}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                          compact
-                        />
-                        <span className="absolute bottom-2 right-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink/85 text-pure opacity-90 group-hover:bg-gerua transition-colors">
-                          <Download className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                      <div className="p-3.5 flex flex-col gap-2 w-full">
-                        <h3 className="font-display font-semibold text-sm sm:text-base leading-[1.35] text-ink group-hover:text-gerua line-clamp-2">
-                          {mag.title}
-                        </h3>
-                        <span className="self-start rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
-                          {mag.tags[0] || "आखर"}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
+                  {paginatedArchiveMagazines.map((mag) => {
+                    const cardTag = mag.tags.find((t) => t.trim() !== "आखर");
+                    return (
+                      <button
+                        key={mag.id}
+                        type="button"
+                        onClick={() => setActiveDownloadMag(mag)}
+                        className="group text-left rounded-lg border border-border-subtle bg-surface overflow-hidden flex flex-col hover:border-gerua transition-colors shadow-xs cursor-pointer"
+                      >
+                        <div className="relative w-full aspect-[3/4] bg-paper overflow-hidden border-b border-border-subtle">
+                          <MagazineCoverImage
+                            src={mag.coverImageThumb || mag.coverImage}
+                            alt={mag.title}
+                            issueNumber={mag.issueNumber}
+                            issuePeriod={mag.issuePeriod}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            compact
+                          />
+                          <span className="absolute bottom-2 right-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink/85 text-pure opacity-90 group-hover:bg-gerua transition-colors">
+                            <Download className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                        <div className="p-3.5 flex flex-col gap-2 w-full">
+                          <h3 className="font-display font-semibold text-sm sm:text-base leading-[1.35] text-ink group-hover:text-gerua line-clamp-2">
+                            {mag.title}
+                          </h3>
+                          {cardTag && (
+                            <span className="self-start rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
+                              {cardTag}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {totalArchivePages > 1 && (
