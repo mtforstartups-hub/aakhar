@@ -122,6 +122,29 @@ export interface BookRow {
   createdAt: string;
 }
 
+export interface PeriodicalRow {
+  id: string;
+  slug: string;
+  title: string;
+  publicationName: string | null;
+  subtitle: string | null;
+  issueNumber: string | null;
+  issuePeriod: string | null;
+  issueYear: number | null;
+  uploadYear: number | null;
+  editors: string | null;
+  categories: string[];
+  tags: string[];
+  coverImage: string | null;
+  coverImageThumb: string | null;
+  driveCoverUrl: string | null;
+  pdfUrl: string;
+  description: string | null;
+  status: MagazineStatus;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
 export interface MediaRow {
   id: string;
   filename: string;

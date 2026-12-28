@@ -31,6 +31,7 @@ export const Subscribers: CollectionConfig = {
         { label: "Newsletter", value: "newsletter" },
         { label: "Magazine Download", value: "magazine-download" },
         { label: "Book Download", value: "book-download" },
+        { label: "Periodical Download", value: "periodical-download" },
       ],
     },
   ],

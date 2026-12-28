@@ -73,6 +73,8 @@ export interface Config {
     'magazine-leads': MagazineLead;
     books: Book;
     'book-leads': BookLead;
+    periodicals: Periodical;
+    'periodical-leads': PeriodicalLead;
     authors: Author;
     categories: Category;
     media: Media;
@@ -94,6 +96,8 @@ export interface Config {
     'magazine-leads': MagazineLeadsSelect<false> | MagazineLeadsSelect<true>;
     books: BooksSelect<false> | BooksSelect<true>;
     'book-leads': BookLeadsSelect<false> | BookLeadsSelect<true>;
+    periodicals: PeriodicalsSelect<false> | PeriodicalsSelect<true>;
+    'periodical-leads': PeriodicalLeadsSelect<false> | PeriodicalLeadsSelect<true>;
     authors: AuthorsSelect<false> | AuthorsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -401,6 +405,61 @@ export interface BookLead {
   createdAt: string;
 }
 /**
+ * पत्र-पत्रिका संग्रह — भोजपुरी के प्रमुख साहित्यिक पत्र-पत्रिका (PDF / Google Drive लिंक)।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "periodicals".
+ */
+export interface Periodical {
+  id: number;
+  title: string;
+  slug: string;
+  publicationName?: string | null;
+  subtitle?: string | null;
+  issueNumber?: string | null;
+  issuePeriod?: string | null;
+  issueYear?: number | null;
+  uploadYear?: number | null;
+  editors?: string | null;
+  /**
+   * हर श्रेणी लिख के Enter दबाईं
+   */
+  categories?: string[] | null;
+  /**
+   * हर टैग लिख के Enter दबाईं
+   */
+  tags?: string[] | null;
+  coverMedia?: (number | null) | Media;
+  coverImageUrl?: string | null;
+  /**
+   * सीधे PDF URL भा Google Drive शेयर लिंक पेस्ट करीं।
+   */
+  pdfUrl: string;
+  description?: string | null;
+  status: 'draft' | 'published';
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * पत्र-पत्रिका PDF डाउनलोड खातिर पाठक के विवरण आ सदस्यता विकल्प।
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "periodical-leads".
+ */
+export interface PeriodicalLead {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  periodical: number | Periodical;
+  joinedNewsletter?: boolean | null;
+  joinedWhatsApp?: boolean | null;
+  status?: ('step1' | 'completed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * इहाँ से कवनो पाठक के सशुल्क ई-पत्रिका के पूरा पहुँच दीं भा हटाईं।
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -468,7 +527,7 @@ export interface Subscriber {
   name?: string | null;
   phone?: string | null;
   joinedWhatsApp?: boolean | null;
-  source?: ('newsletter' | 'magazine-download' | 'book-download') | null;
+  source?: ('newsletter' | 'magazine-download' | 'book-download' | 'periodical-download') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -530,6 +589,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'book-leads';
         value: number | BookLead;
+      } | null)
+    | ({
+        relationTo: 'periodicals';
+        value: number | Periodical;
+      } | null)
+    | ({
+        relationTo: 'periodical-leads';
+        value: number | PeriodicalLead;
       } | null)
     | ({
         relationTo: 'authors';
@@ -737,6 +804,46 @@ export interface BookLeadsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   book?: T;
+  joinedNewsletter?: T;
+  joinedWhatsApp?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "periodicals_select".
+ */
+export interface PeriodicalsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  publicationName?: T;
+  subtitle?: T;
+  issueNumber?: T;
+  issuePeriod?: T;
+  issueYear?: T;
+  uploadYear?: T;
+  editors?: T;
+  categories?: T;
+  tags?: T;
+  coverMedia?: T;
+  coverImageUrl?: T;
+  pdfUrl?: T;
+  description?: T;
+  status?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "periodical-leads_select".
+ */
+export interface PeriodicalLeadsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  periodical?: T;
   joinedNewsletter?: T;
   joinedWhatsApp?: T;
   status?: T;
