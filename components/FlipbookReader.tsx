@@ -200,7 +200,7 @@ export function FlipbookReader({
       let localTask: PdfLoadingTaskLike | null = null;
       try {
         const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
 
         const url = `/api/reader/magazines/${encodeURIComponent(slug)}/file?v=${pdfVersion}`;
         const res = await fetch(url);
