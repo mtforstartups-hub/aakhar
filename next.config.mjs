@@ -5,6 +5,7 @@ const nextConfig = {
   output: "standalone",
   experimental: {
     agentFeedback: true,
+    turbopackPluginRuntimeStrategy: "workerThreads",
   },
   images: {
     unoptimized: true,
