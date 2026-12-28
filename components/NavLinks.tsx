@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
-  { href: "/", label: "मुख्य पन्ना" },
-  { href: "/magazines", label: "ई-पत्रिका आ पुस्तक" },
+  { href: "/", label: "होम" },
+  { href: "/magazines", label: "आखर ई-पत्रिका" },
+  { href: "/kitab-ghar", label: "किताब-घर" },
+  { href: "/patra-patrika", label: "पत्र-पत्रिका" },
   { href: "/category/kavita-ghazal", label: "कविता आ ग़ज़ल" },
   { href: "/category/loksahitya", label: "लोकसाहित्य" },
   { href: "/category/katha-kahani", label: "कथा-कहानी" },

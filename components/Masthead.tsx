@@ -51,13 +51,9 @@ export function Masthead() {
       {/* Top Literary Strip */}
       <div className="w-full border-b border-border-subtle bg-surface/70">
         <div className="mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-10 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs text-ink-secondary">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="inline-flex items-center gap-1.5 font-medium text-ink shrink-0 whitespace-nowrap">
-              <span className="h-1.5 w-1.5 rounded-full bg-haldi" />
-              ISSN 2395-7255
-            </span>
-            <span className="hidden md:inline text-border-strong">|</span>
-            <span className="hidden md:inline truncate">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-1.5 w-1.5 rounded-full bg-haldi shrink-0" />
+            <span className="truncate font-medium text-ink">
               भोजपुरी साहित्य, लोकसंस्कृति आ ई-पत्रिका के समर्पित मंच · पंजवार, सिवान (बिहार)
             </span>
           </div>

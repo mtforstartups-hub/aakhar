@@ -66,7 +66,7 @@ export function Footer() {
             </p>
             <p className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-haldi" />
-              ISSN 2395-7255 · एगो डेग भोजपुरी साहित्य खातिर
+              एगो डेग भोजपुरी साहित्य खातिर
             </p>
           </div>
 
@@ -143,7 +143,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
-          <p>© {new Date().getFullYear()} आखर भोजपुरी (ISSN 2395-7255) · सर्वाधिकार सुरक्षित।</p>
+          <p>© {new Date().getFullYear()} आखर भोजपुरी · सर्वाधिकार सुरक्षित।</p>
           <p>एगो डेग भोजपुरी साहित्य खातिर — सब पद अवैतनिक बा।</p>
         </div>
       </div>

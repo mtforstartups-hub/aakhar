@@ -7,17 +7,17 @@ interface BrandMarkProps {
 
 export function BrandMark({ size = "md", href = "/" }: BrandMarkProps) {
   const heightClasses = {
-    sm: "h-9 md:h-10",
-    md: "h-12 md:h-14",
-    lg: "h-16 md:h-20",
+    sm: "h-10",
+    md: "h-14 md:h-16",
+    lg: "h-20",
   };
 
   const content = (
-    <span className="inline-flex items-center rounded-md bg-[#FFFDF9] px-2.5 py-1.5 border border-transparent dark:border-border-strong transition-transform duration-200 hover:scale-[1.01]">
+    <span className="inline-flex items-center transition-transform duration-200 hover:scale-[1.01]">
       <img
-        src="/brand/aakhar-logo.png"
+        src="/brand/aakhar-logo.svg"
         alt="आखर भोजपुरी"
-        className={`${heightClasses[size]} w-auto object-contain block`}
+        className={`aakhar-logo-svg ${heightClasses[size]} w-auto object-contain block`}
       />
     </span>
   );

@@ -127,7 +127,7 @@ function mapMagazine(doc: Record<string, unknown>): MagazineRow {
     volume: doc.volume ? String(doc.volume) : null,
     issueNumber: doc.issueNumber ? String(doc.issueNumber) : null,
     issuePeriod: doc.issuePeriod ? String(doc.issuePeriod) : null,
-    issn: doc.issn ? String(doc.issn) : "2395-7255",
+    issn: doc.issn ? String(doc.issn) : null,
     description: doc.description ? String(doc.description) : null,
     coverImage: resolveMediaUrl(doc.coverMedia, doc.coverImageUrl as string | null),
     fullPdfKey: pdfFileObj?.filename ? String(pdfFileObj.filename) : "",

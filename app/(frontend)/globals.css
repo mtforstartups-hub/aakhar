@@ -261,6 +261,11 @@ h1, h2, h3, h4, h5, h6, p, a, button, span, li, label, input, textarea, select {
   animation-play-state: paused;
 }
 
+/* Brand SVG logo adapts to warm archival ink in Night Mode */
+[data-theme="dark"] .aakhar-logo-svg {
+  filter: invert(0.93) sepia(0.08) brightness(0.98);
+}
+
 /* Focus rings */
 :focus-visible {
   outline: 2px solid var(--brand-gerua);

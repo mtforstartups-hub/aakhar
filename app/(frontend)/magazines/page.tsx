@@ -80,7 +80,7 @@ export default async function MagazinesPage() {
 
                     <div className="mt-auto pt-5 flex items-center justify-between border-t border-border-subtle">
                       <span className="text-xs text-ink-muted tabular-nums">
-                        {mag.pageCount} पन्ना · ISSN {mag.issn || "2395-7255"}
+                        {mag.pageCount} पन्ना · डिजिटल अंक
                       </span>
                       <Link
                         href={`/magazines/${mag.slug}`}

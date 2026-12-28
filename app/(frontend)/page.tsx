@@ -197,7 +197,7 @@ export default async function HomePage() {
                         </div>
                       </div>
                       <div className="bg-surface px-4 py-2 text-[11px] text-ink-muted flex justify-between">
-                        <span>ISSN {flagshipMag.issn || "2395-7255"}</span>
+                        <span>डिजिटल ई-पत्रिका</span>
                         <span className="text-gerua font-semibold">
                           ₹{flagshipMag.priceInr} · पन्ना पलट के पढ़ीं →
                         </span>

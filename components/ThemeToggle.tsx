@@ -24,14 +24,14 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  const label = theme === "dark" ? "दिन मोड" : "रात्रि पाठ";
+  const label = theme === "dark" ? "दिन मोड" : "रात मोड";
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to light paper mode" : "Switch to night reading mode"}
-      title={theme === "dark" ? "Light Reading Mode" : "Night Reading Mode"}
+      aria-label={theme === "dark" ? "Switch to day mode" : "Switch to night mode"}
+      title={theme === "dark" ? "दिन मोड (Day Mode)" : "रात मोड (Night Mode)"}
       className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-pure px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-gerua hover:text-gerua transition-colors cursor-pointer"
     >
       {mounted && theme === "dark" ? (
@@ -39,7 +39,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       ) : (
         <Moon className="h-3.5 w-3.5 text-ink-secondary" />
       )}
-      {!compact && <span className="hidden sm:inline">{mounted ? label : "रात्रि पाठ"}</span>}
+      {!compact && <span className="hidden sm:inline">{mounted ? label : "रात मोड"}</span>}
     </button>
   );
 }

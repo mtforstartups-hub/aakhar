@@ -107,7 +107,7 @@ export const Magazines: CollectionConfig = {
         { name: "volume", type: "text", label: "वर्ष (Volume)" },
         { name: "issueNumber", type: "text", label: "अंक (Issue)" },
         { name: "issuePeriod", type: "text", label: "माह-वर्ष (Period)" },
-        { name: "issn", type: "text", defaultValue: "2395-7255", label: "ISSN" },
+        { name: "issn", type: "text", label: "ISSN" },
       ],
     },
     { name: "description", type: "textarea", label: "संक्षिप्त परिचय" },

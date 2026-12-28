@@ -42,8 +42,7 @@ async function MagazineReaderContent({ params }: MagazineDetailProps) {
             {magazine.title}
           </h1>
           <p className="text-xs sm:text-sm text-ink-secondary">
-            {magazine.volume} · {magazine.issueNumber} · {magazine.issuePeriod} · ISSN{" "}
-            {magazine.issn || "2395-7255"} · {magazine.pageCount} पन्ना
+            {magazine.volume} · {magazine.issueNumber} · {magazine.issuePeriod} · {magazine.pageCount} पन्ना
           </p>
         </div>
 
