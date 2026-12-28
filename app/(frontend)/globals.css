@@ -261,9 +261,11 @@ h1, h2, h3, h4, h5, h6, p, a, button, span, li, label, input, textarea, select {
   animation-play-state: paused;
 }
 
-/* Brand SVG logo adapts to warm archival ink in Night Mode */
-[data-theme="dark"] .aakhar-logo-svg {
-  filter: invert(0.93) sepia(0.08) brightness(0.98);
+/* Full-color 1:1 emblem preserves golden sun tones and inkpot/tagline contrast in Night Mode */
+[data-theme="dark"] .aakhar-emblem-wrap {
+  background-color: #FAF7F2;
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 /* Focus rings */

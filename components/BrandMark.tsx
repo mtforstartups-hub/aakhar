@@ -6,18 +6,22 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ size = "md", href = "/" }: BrandMarkProps) {
-  const heightClasses = {
-    sm: "h-10",
-    md: "h-14 md:h-16",
-    lg: "h-20",
+  const sizeClasses = {
+    sm: "h-20 w-20",
+    md: "h-32 w-32 md:h-36 md:w-36",
+    lg: "h-44 w-44",
   };
 
   const content = (
-    <span className="inline-flex items-center transition-transform duration-200 hover:scale-[1.01]">
+    <span
+      className={`aakhar-emblem-wrap inline-flex items-center justify-center aspect-square shrink-0 rounded-xl border border-transparent p-1 transition-[transform,background-color,border-color,box-shadow] duration-200 hover:scale-[1.02] ${sizeClasses[size]}`}
+    >
       <img
-        src="/brand/aakhar-logo.svg"
+        src="/brand/aakhar-emblem.svg"
         alt="आखर भोजपुरी"
-        className={`aakhar-logo-svg ${heightClasses[size]} w-auto object-contain block`}
+        width={150}
+        height={150}
+        className="h-full w-full aspect-square object-contain block"
       />
     </span>
   );
@@ -27,7 +31,10 @@ export function BrandMark({ size = "md", href = "/" }: BrandMarkProps) {
   }
 
   return (
-    <Link href={href} className="inline-flex items-center focus-visible:rounded">
+    <Link
+      href={href}
+      className="inline-flex items-center focus-visible:rounded-xl"
+    >
       {content}
     </Link>
   );

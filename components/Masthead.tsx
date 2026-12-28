@@ -85,7 +85,7 @@ export async function Masthead() {
       </div>
 
       {/* Main Masthead with Brand Logo */}
-      <div className="mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-10 py-4 md:py-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4">
+      <div className="mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-10 py-2 md:py-2.5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4">
         <BrandMark size="md" />
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
