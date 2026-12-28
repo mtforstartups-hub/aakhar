@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { MagazineCoverImage } from "./MagazineCoverImage";
 import { MagazineDownloadModal } from "./MagazineDownloadModal";
+import { useLocale } from "./LanguageProvider";
+import { pickLocalizedTitle } from "@/lib/i18n";
 import type { MagazineRow } from "@/lib/types";
 
 interface MagazinesCatalogProps {
@@ -43,6 +45,7 @@ function getPaginationSlots(current: number, total: number): Array<number | "ell
 }
 
 export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogProps) {
+  const { locale, copy } = useLocale();
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -227,7 +230,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {/* Search */}
       <div className="space-y-2">
         <label htmlFor="mag-search" className="block text-xs font-semibold text-ink">
-          खोजीं <span className="font-normal text-ink-muted">(Search)</span>
+          {copy.catalog.searchLabel}{" "}
+          <span className="font-normal text-ink-muted">{copy.catalog.searchSub}</span>
         </label>
         <div className="relative">
           <Search className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -239,7 +243,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
               setSearch(e.target.value);
               setArchivePage(1);
             }}
-            placeholder="अंक, माह, संपादक, वर्ष…"
+            placeholder={copy.catalog.searchMagPlaceholder}
             className="w-full rounded-md border border-border-strong bg-pure pl-9 pr-3 py-2 text-sm text-ink focus:border-gerua focus:outline-none"
           />
         </div>
@@ -248,13 +252,14 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {/* Format */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
         <p className="text-xs font-semibold text-ink">
-          प्रकार <span className="font-normal text-ink-muted">(Format)</span>
+          {copy.catalog.formatLabel}{" "}
+          <span className="font-normal text-ink-muted">{copy.catalog.formatSub}</span>
         </p>
         <div className="flex flex-col gap-1.5">
           {[
-            { id: "all" as FormatFilter, label: "सब अंक (All Issues)" },
-            { id: "flipbook" as FormatFilter, label: "फ्लिपबुक रीडर (Top 3)" },
-            { id: "download" as FormatFilter, label: "पीडीएफ डाउनलोड (Archive)" },
+            { id: "all" as FormatFilter, label: copy.catalog.allIssues },
+            { id: "flipbook" as FormatFilter, label: copy.catalog.flipbookTop3 },
+            { id: "download" as FormatFilter, label: copy.catalog.pdfArchive },
           ].map((opt) => (
             <button
               key={opt.id}
@@ -279,7 +284,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {yearOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            वर्ष <span className="font-normal text-ink-muted">(Year)</span>
+            {copy.catalog.yearLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.yearSub}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {yearOptions.map(([year, count]) => {
@@ -307,7 +313,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {tagOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            टैग <span className="font-normal text-ink-muted">(Tags)</span>
+            {copy.catalog.tagsLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.tagsSub}</span>
           </p>
           <div className="flex flex-wrap gap-2">
             {tagOptions.map(([tag, count]) => {
@@ -335,7 +342,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {categoryOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            श्रेणी <span className="font-normal text-ink-muted">(Categories)</span>
+            {copy.catalog.categoriesLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.categoriesSub}</span>
           </p>
           <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
             {categoryOptions.map(([cat, count]) => {
@@ -365,7 +373,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       {/* Sort */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
         <label htmlFor="mag-sort" className="block text-xs font-semibold text-ink">
-          क्रम <span className="font-normal text-ink-muted">(Sort)</span>
+          {copy.catalog.sortLabel}{" "}
+          <span className="font-normal text-ink-muted">{copy.catalog.sortSub}</span>
         </label>
         <select
           id="mag-sort"
@@ -376,8 +385,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
           }}
           className="w-full rounded-md border border-border-strong bg-pure px-3 py-2 text-xs font-medium text-ink focus:border-gerua focus:outline-none cursor-pointer"
         >
-          <option value="newest">नवीनतम पहिले (Newest First)</option>
-          <option value="oldest">पुरान पहिले (Oldest First)</option>
+          <option value="newest">{copy.catalog.sortNewest}</option>
+          <option value="oldest">{copy.catalog.sortOldest}</option>
         </select>
       </div>
 
@@ -388,7 +397,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
           className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-border-strong bg-paper px-3 py-2 text-xs font-semibold text-gerua hover:bg-gerua hover:text-pure transition-colors cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          सब फ़िल्टर हटाईं ({activeFilterCount})
+          {copy.catalog.resetFilters} ({activeFilterCount})
         </button>
       )}
     </div>
@@ -404,7 +413,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
           className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink cursor-pointer"
         >
           <SlidersHorizontal className="h-4 w-4 text-gerua" />
-          <span>फ़िल्टर ({activeFilterCount})</span>
+          <span>{copy.catalog.filtersTitle} ({activeFilterCount})</span>
         </button>
         {mobileFiltersOpen && (
           <div className="mt-3 rounded-xl border border-border-strong bg-surface p-5">
@@ -418,7 +427,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
         <div className="flex items-center justify-between border-b border-border-strong pb-3 mb-4">
           <h2 className="font-display font-bold text-lg text-ink inline-flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-gerua" />
-            फ़िल्टर
+            {copy.catalog.filtersTitle}
           </h2>
           {activeFilterCount > 0 && (
             <span className="rounded-full bg-gerua text-pure px-2 py-0.5 text-[11px] font-semibold tabular-nums">
@@ -434,8 +443,9 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
         {/* Active Summary Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
           <p className="text-sm text-ink-secondary tabular-nums">
-            कुल <strong className="text-ink">{filteredMagazines.length}</strong> अंक दिखावल जा रहल
-            बा (कुल {magazines.length} में से)
+            {copy.catalog.showingMagPrefix}{" "}
+            <strong className="text-ink">{filteredMagazines.length}</strong>{" "}
+            {copy.catalog.showingMagMid} {magazines.length} {copy.catalog.showingMagEnd}
           </p>
 
           {activeFilterCount > 0 && (
@@ -476,17 +486,15 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
 
         {filteredMagazines.length === 0 ? (
           <div className="rounded-xl border border-border-subtle bg-surface p-12 text-center space-y-3">
-            <p className="font-display text-2xl text-ink">कवनो अंक ना मिलल।</p>
-            <p className="text-sm text-ink-secondary">
-              कृपया दोसर खोज शब्द भा फ़िल्टर चुनीं।
-            </p>
+            <p className="font-display text-2xl text-ink">{copy.catalog.noMagResults}</p>
+            <p className="text-sm text-ink-secondary">{copy.catalog.noResultsHint}</p>
             <button
               type="button"
               onClick={resetAllFilters}
               className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-gerua px-4 py-2 text-xs font-semibold text-pure hover:bg-gerua-hover cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              सब फ़िल्टर हटाईं
+              {copy.catalog.resetFilters}
             </button>
           </div>
         ) : (
@@ -496,78 +504,81 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
               <section className="space-y-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-display font-bold text-2xl md:text-3xl text-ink">
-                    प्रमुख ई-पत्रिका अंक{" "}
+                    {copy.catalog.featuredHeading}{" "}
                     <span className="text-sm font-ui font-normal text-ink-muted">
-                      (Interactive Flipbook Reader)
+                      {copy.catalog.featuredSub}
                     </span>
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-7">
-                  {featuredMagazines.map((mag) => (
-                    <article
-                      key={mag.id}
-                      className="group rounded-xl border border-border-strong bg-surface overflow-hidden flex flex-col hover:border-gerua transition-colors shadow-sm"
-                    >
-                      <Link
-                        href={`/magazines/${mag.slug}`}
-                        className="relative block aspect-[16/11] bg-paper overflow-hidden border-b border-border-subtle"
+                  {featuredMagazines.map((mag) => {
+                    const displayTitle = pickLocalizedTitle(locale, mag.title, mag.subtitle);
+                    return (
+                      <article
+                        key={mag.id}
+                        className="group rounded-xl border border-border-strong bg-surface overflow-hidden flex flex-col hover:border-gerua transition-colors shadow-sm"
                       >
-                        <MagazineCoverImage
-                          src={mag.coverImage}
-                          alt={mag.title}
-                          issueNumber={mag.issueNumber}
-                          issuePeriod={mag.issuePeriod}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                        />
-                        <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-                          {mag.isPaid ? (
-                            <span className="inline-flex items-center gap-1 rounded bg-ink/90 text-haldi px-2.5 py-1 text-xs font-semibold">
-                              <Lock className="h-3 w-3" />
-                              ₹{mag.priceInr} · {mag.freePreviewPages} फ्री पन्ना
+                        <Link
+                          href={`/magazines/${mag.slug}`}
+                          className="relative block aspect-[16/11] bg-paper overflow-hidden border-b border-border-subtle"
+                        >
+                          <MagazineCoverImage
+                            src={mag.coverImage}
+                            alt={displayTitle}
+                            issueNumber={mag.issueNumber}
+                            issuePeriod={mag.issuePeriod}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          />
+                          <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+                            {mag.isPaid ? (
+                              <span className="inline-flex items-center gap-1 rounded bg-ink/90 text-haldi px-2.5 py-1 text-xs font-semibold">
+                                <Lock className="h-3 w-3" />
+                                ₹{mag.priceInr} · {mag.freePreviewPages} {copy.catalog.paidFreePages}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 rounded bg-success text-pure px-2.5 py-1 text-xs font-semibold">
+                                <Unlock className="h-3 w-3" />
+                                {copy.catalog.freeBadge}
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+
+                        <div className="p-6 flex flex-col flex-1">
+                          <div className="flex items-center justify-between text-xs text-ink-muted mb-2">
+                            <span>
+                              {mag.volume} {mag.issueNumber ? `· ${mag.issueNumber}` : ""}
                             </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded bg-success text-pure px-2.5 py-1 text-xs font-semibold">
-                              <Unlock className="h-3 w-3" />
-                              निःशुल्क (Free)
-                            </span>
+                            <span>{mag.issuePeriod}</span>
+                          </div>
+                          <h3 className="font-display font-bold text-2xl leading-[1.35] text-ink group-hover:text-gerua transition-colors">
+                            <Link href={`/magazines/${mag.slug}`}>{displayTitle}</Link>
+                          </h3>
+                          {mag.description && (
+                            <p className="mt-2.5 text-sm leading-[1.7] text-ink-secondary line-clamp-3">
+                              {mag.description}
+                            </p>
                           )}
-                        </div>
-                      </Link>
 
-                      <div className="p-6 flex flex-col flex-1">
-                        <div className="flex items-center justify-between text-xs text-ink-muted mb-2">
-                          <span>
-                            {mag.volume} {mag.issueNumber ? `· ${mag.issueNumber}` : ""}
-                          </span>
-                          <span>{mag.issuePeriod}</span>
+                          <div className="mt-auto pt-5 flex items-center justify-between border-t border-border-subtle">
+                            <span className="text-xs text-ink-muted tabular-nums">
+                              {mag.pageCount > 1
+                                ? `${mag.pageCount} ${copy.catalog.digitalAnk}`
+                                : copy.catalog.digitalIssue}
+                            </span>
+                            <Link
+                              href={`/magazines/${mag.slug}`}
+                              className="inline-flex items-center gap-1.5 rounded-md bg-gerua px-4 py-2 text-xs font-semibold text-pure hover:bg-gerua-hover transition-colors"
+                            >
+                              <BookOpen className="h-3.5 w-3.5" />
+                              {copy.catalog.readBtn}
+                            </Link>
+                          </div>
                         </div>
-                        <h3 className="font-display font-bold text-2xl leading-[1.35] text-ink group-hover:text-gerua transition-colors">
-                          <Link href={`/magazines/${mag.slug}`}>{mag.title}</Link>
-                        </h3>
-                        {mag.description && (
-                          <p className="mt-2.5 text-sm leading-[1.7] text-ink-secondary line-clamp-3">
-                            {mag.description}
-                          </p>
-                        )}
-
-                        <div className="mt-auto pt-5 flex items-center justify-between border-t border-border-subtle">
-                          <span className="text-xs text-ink-muted tabular-nums">
-                            {mag.pageCount > 1
-                              ? `${mag.pageCount} पन्ना · डिजिटल अंक`
-                              : "डिजिटल ई-पत्रिका"}
-                          </span>
-                          <Link
-                            href={`/magazines/${mag.slug}`}
-                            className="inline-flex items-center gap-1.5 rounded-md bg-gerua px-4 py-2 text-xs font-semibold text-pure hover:bg-gerua-hover transition-colors"
-                          >
-                            <BookOpen className="h-3.5 w-3.5" />
-                            पढ़ीं
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    );
+                  })}
                 </div>
               </section>
             )}
@@ -577,19 +588,21 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
               <section ref={archiveSectionRef} className="space-y-5 scroll-mt-24">
                 <div className="border-b border-border-strong pb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="font-display font-bold text-2xl md:text-3xl text-ink">
-                    पुरान अंक संग्रह{" "}
+                    {copy.catalog.archiveHeading}{" "}
                     <span className="text-sm font-ui font-normal text-ink-muted">
-                      (PDF डाउनलोड)
+                      {copy.catalog.archiveSub}
                     </span>
                   </h2>
                   <span className="text-xs text-ink-muted tabular-nums">
-                    {rangeStart}–{rangeEnd} / {archiveMagazines.length} अंक · डाउनलोड खातिर क्लिक करीं
+                    {rangeStart}–{rangeEnd} / {archiveMagazines.length} ·{" "}
+                    {copy.catalog.clickToDownload}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-5">
                   {paginatedArchiveMagazines.map((mag) => {
                     const cardTag = mag.tags.find((t) => t.trim() !== "आखर");
+                    const displayTitle = pickLocalizedTitle(locale, mag.title, mag.subtitle);
                     return (
                       <button
                         key={mag.id}
@@ -600,7 +613,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                         <div className="relative w-full aspect-[3/4] bg-paper overflow-hidden border-b border-border-subtle">
                           <MagazineCoverImage
                             src={mag.coverImageThumb || mag.coverImage}
-                            alt={mag.title}
+                            alt={displayTitle}
                             issueNumber={mag.issueNumber}
                             issuePeriod={mag.issuePeriod}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -612,7 +625,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                         </div>
                         <div className="p-3.5 flex flex-col gap-2 w-full">
                           <h3 className="font-display font-semibold text-sm sm:text-base leading-[1.35] text-ink group-hover:text-gerua line-clamp-2">
-                            {mag.title}
+                            {displayTitle}
                           </h3>
                           {cardTag && (
                             <span className="self-start rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
@@ -631,7 +644,8 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                     className="pt-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4"
                   >
                     <p className="text-xs text-ink-muted tabular-nums">
-                      पृष्ठ <strong className="text-ink">{safeArchivePage}</strong> /{" "}
+                      {copy.catalog.page}{" "}
+                      <strong className="text-ink">{safeArchivePage}</strong> /{" "}
                       {totalArchivePages} · {rangeStart}–{rangeEnd} / {archiveMagazines.length}
                     </p>
 
@@ -643,7 +657,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                         className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>पिछला</span>
+                        <span>{copy.catalog.prev}</span>
                       </button>
 
                       {paginationSlots.map((slot, idx) =>
@@ -677,7 +691,7 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
                         disabled={safeArchivePage >= totalArchivePages}
                         className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
                       >
-                        <span>अगिला</span>
+                        <span>{copy.catalog.next}</span>
                         <ChevronRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
@@ -690,7 +704,18 @@ export function MagazinesCatalog({ magazines, initialUser }: MagazinesCatalogPro
       </div>
 
       <MagazineDownloadModal
-        magazine={activeDownloadMag}
+        magazine={
+          activeDownloadMag
+            ? {
+                ...activeDownloadMag,
+                title: pickLocalizedTitle(
+                  locale,
+                  activeDownloadMag.title,
+                  activeDownloadMag.subtitle
+                ),
+              }
+            : null
+        }
         initialUser={initialUser}
         onClose={() => setActiveDownloadMag(null)}
       />

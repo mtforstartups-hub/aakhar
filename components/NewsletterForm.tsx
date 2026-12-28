@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Check, Loader2, Send } from "lucide-react";
+import { useLocale } from "./LanguageProvider";
 
 export function NewsletterForm() {
+  const { copy } = useLocale();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -22,15 +24,15 @@ export function NewsletterForm() {
       const data = await res.json();
       if (!res.ok) {
         setStatus("error");
-        setMessage(data.error || "कुछ गड़बड़ी भइल।");
+        setMessage(data.error || copy.newsletter.defaultError);
         return;
       }
       setStatus("success");
-      setMessage(data.message || "सदस्यता सफल भइल!");
+      setMessage(data.message || copy.newsletter.defaultSuccess);
       setEmail("");
     } catch {
       setStatus("error");
-      setMessage("नेटवर्क में दिक्कत बा, फेर कोशिश करीं।");
+      setMessage(copy.newsletter.networkError);
     }
   }
 
@@ -42,7 +44,7 @@ export function NewsletterForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="राउर ईमेल पता लिखीं (you@example.com)"
+          placeholder={copy.newsletter.placeholder}
           className="flex-1 rounded-md border border-border-strong bg-pure px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-gerua focus:outline-none"
         />
         <button
@@ -57,7 +59,7 @@ export function NewsletterForm() {
           ) : (
             <Send className="h-4 w-4" />
           )}
-          <span>जुड़ीं</span>
+          <span>{copy.newsletter.button}</span>
         </button>
       </div>
       {message && (

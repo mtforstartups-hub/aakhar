@@ -1,15 +1,24 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
+import { getCopy, pickLocalizedName, type Locale } from "@/lib/i18n";
 import type { PostWithRelations } from "@/lib/types";
 import { formatBhojpuriDate } from "@/lib/utils";
 
 interface PostCardProps {
   post: PostWithRelations;
+  locale?: Locale;
   showImage?: boolean;
   compact?: boolean;
 }
 
-export function PostCard({ post, showImage = true, compact = false }: PostCardProps) {
+export function PostCard({
+  post,
+  locale = "bho",
+  showImage = true,
+  compact = false,
+}: PostCardProps) {
+  const copy = getCopy(locale);
+
   return (
     <article className="group flex flex-col h-full border-b border-border-subtle pb-5">
       {showImage && post.coverImage && (
@@ -29,7 +38,7 @@ export function PostCard({ post, showImage = true, compact = false }: PostCardPr
         {post.isBreaking && (
           <span className="inline-flex items-center gap-1 rounded bg-breaking/10 px-2 py-0.5 text-xs font-medium text-breaking">
             <span className="h-1.5 w-1.5 rounded-full bg-breaking" />
-            खास खबर
+            {copy.postCard.breaking}
           </span>
         )}
         {post.category && (
@@ -37,7 +46,7 @@ export function PostCard({ post, showImage = true, compact = false }: PostCardPr
             href={`/category/${post.category.slug}`}
             className="rounded bg-gerua-soft px-2 py-0.5 text-xs font-medium text-gerua hover:bg-gerua hover:text-pure transition-colors"
           >
-            {post.category.name}
+            {pickLocalizedName(locale, post.category.name, post.category.nameEn)}
           </Link>
         )}
       </div>
@@ -63,7 +72,7 @@ export function PostCard({ post, showImage = true, compact = false }: PostCardPr
               href={`/authors/${post.author.slug}`}
               className="font-medium text-ink-secondary hover:text-gerua truncate"
             >
-              {post.author.name}
+              {pickLocalizedName(locale, post.author.name, post.author.nameEn)}
             </Link>
           )}
           {post.publishedAt && (
@@ -75,7 +84,7 @@ export function PostCard({ post, showImage = true, compact = false }: PostCardPr
         </div>
         <span className="inline-flex items-center gap-1 shrink-0">
           <Clock className="h-3 w-3" />
-          {post.readingTimeMin} मि.
+          {post.readingTimeMin} {copy.postCard.minRead}
         </span>
       </div>
     </article>

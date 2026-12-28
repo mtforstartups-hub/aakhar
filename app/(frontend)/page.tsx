@@ -13,6 +13,8 @@ import { Footer } from "@/components/Footer";
 import { PostCard } from "@/components/PostCard";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { ImageLightbox } from "@/components/ImageLightbox";
+import { getCopy, pickLocalizedName, pickLocalizedTitle } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 import {
   getAuthors,
   getPublishedMagazines,
@@ -20,39 +22,41 @@ import {
 } from "@/lib/payload-queries";
 import { parseToc } from "@/lib/utils";
 
-const GENRE_SHORTCUTS = [
-  {
-    href: "/magazines",
-    title: "ई-पत्रिका आ पुस्तक",
-    sub: "E-Magazines & Books",
-    icon: BookOpen,
-  },
-  {
-    href: "/category/kavita-ghazal",
-    title: "कविता आ ग़ज़ल",
-    sub: "Poetry & Ghazals",
-    icon: Feather,
-  },
-  {
-    href: "/category/loksahitya",
-    title: "लोकसाहित्य",
-    sub: "Folk Literature",
-    icon: ScrollText,
-  },
-  {
-    href: "/category/katha-kahani",
-    title: "कथा-कहानी",
-    sub: "Stories & Columns",
-    icon: Library,
-  },
-];
-
 export default async function HomePage() {
-  const [allPosts, allMagazines, allAuthors] = await Promise.all([
+  const [allPosts, allMagazines, allAuthors, locale] = await Promise.all([
     getPublishedPosts(40),
     getPublishedMagazines(),
     getAuthors(),
+    getServerLocale(),
   ]);
+  const copy = getCopy(locale);
+
+  const genreShortcuts = [
+    {
+      href: "/magazines",
+      title: copy.home.shortcuts.magTitle,
+      sub: copy.home.shortcuts.magSub,
+      icon: BookOpen,
+    },
+    {
+      href: "/category/kavita-ghazal",
+      title: copy.home.shortcuts.kavitaTitle,
+      sub: copy.home.shortcuts.kavitaSub,
+      icon: Feather,
+    },
+    {
+      href: "/category/loksahitya",
+      title: copy.home.shortcuts.lokTitle,
+      sub: copy.home.shortcuts.lokSub,
+      icon: ScrollText,
+    },
+    {
+      href: "/category/katha-kahani",
+      title: copy.home.shortcuts.kathaTitle,
+      sub: copy.home.shortcuts.kathaSub,
+      icon: Library,
+    },
+  ];
 
   const flagshipMag = allMagazines[0] || null;
   const flagshipToc = flagshipMag ? parseToc(flagshipMag.tocJson).slice(0, 6) : [];
@@ -99,16 +103,15 @@ export default async function HomePage() {
               <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-haldi/40 bg-surface px-3.5 py-1 text-xs font-semibold text-haldi">
                   <span>❖</span>
-                  <span>साहित्यिक संस्था · ई-पत्रिका · लोकसाहित्य संग्रह</span>
+                  <span>{copy.home.heroBadge}</span>
                 </div>
 
                 <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[3.45rem] leading-[1.28] text-ink">
-                  माई भाखा के साहित्य, कविता, लोकगीत आ ई-पत्रिका के घर
+                  {copy.home.heroTitle}
                 </h1>
 
                 <p className="font-reading text-xl leading-[1.75] text-ink-secondary max-w-2xl">
-                  भोजपुरी भाषा, दुर्लभ हस्तलिखित पत्रिका, समकालीन ग़ज़ल, निर्गुण लोकगीत,
-                  कथा-कहानी आ चिंतन के समृद्ध डिजिटल पुस्तकालय — आखर भोजपुरी।
+                  {copy.home.heroSubtitle}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-1">
@@ -118,7 +121,7 @@ export default async function HomePage() {
                       className="inline-flex items-center gap-2 rounded-md bg-gerua px-6 py-3 text-sm font-semibold text-pure hover:bg-gerua-hover transition-colors shadow-sm"
                     >
                       <BookOpen className="h-4 w-4" />
-                      <span>ताजा ई-पत्रिका पढ़ीं (Flipbook)</span>
+                      <span>{copy.home.heroPrimaryCta}</span>
                     </Link>
                   ) : (
                     <Link
@@ -126,21 +129,21 @@ export default async function HomePage() {
                       className="inline-flex items-center gap-2 rounded-md bg-gerua px-6 py-3 text-sm font-semibold text-pure hover:bg-gerua-hover transition-colors shadow-sm"
                     >
                       <BookOpen className="h-4 w-4" />
-                      <span>ई-पत्रिका संग्रह देखीं</span>
+                      <span>{copy.home.heroBrowseCta}</span>
                     </Link>
                   )}
                   <Link
                     href="/explore"
                     className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-pure px-5 py-3 text-sm font-medium text-ink hover:border-gerua hover:text-gerua transition-colors"
                   >
-                    <span>सब साहित्य खोजीं</span>
+                    <span>{copy.home.heroAllLitCta}</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
 
                 {/* 4-Card Literary Shelf Shortcuts */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
-                  {GENRE_SHORTCUTS.map((item) => {
+                  {genreShortcuts.map((item) => {
                     const Icon = item.icon;
                     return (
                       <Link
@@ -189,17 +192,23 @@ export default async function HomePage() {
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                         <div className="absolute bottom-3 left-3 right-3 rounded bg-ink/90 text-paper px-3 py-2 flex items-center justify-between text-xs">
-                          <span>{flagshipMag.pageCount} पन्ना</span>
+                          <span>
+                            {flagshipMag.pageCount} {copy.home.pagesSuffix}
+                          </span>
                           <span className="inline-flex items-center gap-1 text-haldi font-medium">
                             <Lock className="h-3 w-3" />
-                            पहिला {flagshipMag.freePreviewPages} पन्ना फ्री
+                            {copy.home.freePagesLabel.replace(
+                              "{n}",
+                              String(flagshipMag.freePreviewPages)
+                            )}
                           </span>
                         </div>
                       </div>
                       <div className="bg-surface px-4 py-2 text-[11px] text-ink-muted flex justify-between">
-                        <span>डिजिटल ई-पत्रिका</span>
+                        <span>{copy.home.digitalEpatrika}</span>
                         <span className="text-gerua font-semibold">
-                          ₹{flagshipMag.priceInr} · पन्ना पलट के पढ़ीं →
+                          {flagshipMag.isPaid ? `₹${flagshipMag.priceInr} · ` : ""}
+                          {copy.home.flipReadArrow}
                         </span>
                       </div>
                     </div>
@@ -209,7 +218,7 @@ export default async function HomePage() {
                 {featuredPoem && (
                   <div className="w-full max-w-[360px] rounded-lg border border-border-strong bg-surface p-5 space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-haldi">❖ आज के काव्य-झलक</span>
+                      <span className="font-semibold text-haldi">{copy.home.coupletLabel}</span>
                       <span className="text-ink-muted">{featuredPoem.title}</span>
                     </div>
                     <p className="font-reading text-lg leading-[1.9] text-ink whitespace-pre-line">
@@ -217,13 +226,20 @@ export default async function HomePage() {
                     </p>
                     <div className="flex items-center justify-between text-xs pt-1 border-t border-border-subtle">
                       <span className="font-medium text-ink-secondary">
-                        — {featuredPoem.author?.name}
+                        —{" "}
+                        {featuredPoem.author
+                          ? pickLocalizedName(
+                              locale,
+                              featuredPoem.author.name,
+                              featuredPoem.author.nameEn
+                            )
+                          : ""}
                       </span>
                       <Link
                         href={`/read/${featuredPoem.slug}`}
                         className="font-semibold text-gerua hover:underline"
                       >
-                        पूरा ग़ज़ल →
+                        {copy.home.fullGhazal}
                       </Link>
                     </div>
                   </div>
@@ -241,17 +257,17 @@ export default async function HomePage() {
                 <div>
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gerua">
                     <BookOpen className="h-3.5 w-3.5" />
-                    डिजिटल पुस्तकालय · ई-पत्रिका आ दुर्लभ अंक
+                    {copy.home.magSectionBadge}
                   </span>
                   <h2 className="font-display font-bold text-3xl md:text-4xl text-ink mt-1">
-                    आखर ई-पत्रिका आ अभिलेखागार
+                    {copy.home.magSectionTitle}
                   </h2>
                 </div>
                 <Link
                   href="/magazines"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-gerua hover:underline"
                 >
-                  सब अंक देखीं <ArrowRight className="h-4 w-4" />
+                  {copy.home.seeAllIssues} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
@@ -259,17 +275,22 @@ export default async function HomePage() {
                 {/* Flagship Magazine TOC & CTA (6 cols) */}
                 <div className="lg:col-span-6 rounded-xl border border-border-strong bg-paper p-6 md:p-8 space-y-5">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                    <span className="rounded bg-gerua text-pure px-2.5 py-1">नवीनतम अंक</span>
+                    <span className="rounded bg-gerua text-pure px-2.5 py-1">
+                      {copy.home.latestIssue}
+                    </span>
                     <span className="rounded bg-surface border border-border-subtle px-2.5 py-1 text-ink-secondary">
-                      {flagshipMag.pageCount} पन्ना (3D Flipbook)
+                      {flagshipMag.pageCount} {copy.home.pagesSuffix} (3D Flipbook)
                     </span>
                     <span className="rounded bg-haldi/15 text-haldi border border-haldi/30 px-2.5 py-1">
-                      पहिला {flagshipMag.freePreviewPages} पन्ना फ्री झलक
+                      {copy.home.freePagesLabel.replace(
+                        "{n}",
+                        String(flagshipMag.freePreviewPages)
+                      )}
                     </span>
                   </div>
 
                   <h3 className="font-display font-bold text-2xl md:text-3xl leading-[1.35] text-ink">
-                    {flagshipMag.title}
+                    {pickLocalizedTitle(locale, flagshipMag.title, flagshipMag.subtitle)}
                   </h3>
                   <p className="font-reading text-lg leading-[1.75] text-ink-secondary">
                     {flagshipMag.description}
@@ -278,7 +299,7 @@ export default async function HomePage() {
                   {flagshipToc.length > 0 && (
                     <div className="rounded border border-border-subtle bg-surface/60 p-4">
                       <p className="text-xs font-semibold text-ink-muted mb-2.5">
-                        एह अंक के खास विषय-सूची (Table of Contents):
+                        {copy.home.tocHeading}
                       </p>
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
                         {flagshipToc.map((entry, idx) => (
@@ -302,13 +323,13 @@ export default async function HomePage() {
                       className="inline-flex items-center gap-2 rounded-md bg-gerua px-6 py-3 text-sm font-semibold text-pure hover:bg-gerua-hover transition-colors"
                     >
                       <BookOpen className="h-4 w-4" />
-                      <span>पन्ना पलट के पढ़ीं</span>
+                      <span>{copy.home.flipReadCta}</span>
                     </Link>
                     <Link
                       href="/magazines"
                       className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-pure px-5 py-3 text-sm font-medium text-ink hover:border-gerua hover:text-gerua transition-colors"
                     >
-                      पूरा अंक संग्रह
+                      {copy.home.allIssuesArchive}
                     </Link>
                   </div>
                 </div>
@@ -317,7 +338,7 @@ export default async function HomePage() {
                 {lukarStory && (
                   <article className="lg:col-span-3 rounded-xl border border-border-subtle bg-paper p-4 flex flex-col h-full">
                     <span className="text-xs font-semibold text-haldi mb-2">
-                      दुर्लभ धरोहर · 1972
+                      {copy.home.heritage1972}
                     </span>
                     {lukarStory.coverImage && (
                       <ImageLightbox
@@ -336,7 +357,7 @@ export default async function HomePage() {
                       href={`/read/${lukarStory.slug}`}
                       className="mt-auto pt-3 text-xs font-medium text-gerua hover:underline inline-flex items-center gap-1"
                     >
-                      धरोहर कथा पढ़ीं <ArrowRight className="h-3.5 w-3.5" />
+                      {copy.home.readHeritageStory} <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </article>
                 )}
@@ -345,7 +366,7 @@ export default async function HomePage() {
                 {kaithiStory && (
                   <article className="lg:col-span-3 rounded-xl border border-border-subtle bg-paper p-4 flex flex-col h-full">
                     <span className="text-xs font-semibold text-neel mb-2">
-                      लिपि आ विरासत · कैथी
+                      {copy.home.scriptKaithi}
                     </span>
                     {kaithiStory.coverImage && (
                       <ImageLightbox
@@ -364,7 +385,7 @@ export default async function HomePage() {
                       href={`/read/${kaithiStory.slug}`}
                       className="mt-auto pt-3 text-xs font-medium text-gerua hover:underline inline-flex items-center gap-1"
                     >
-                      पूरा लेख पढ़ीं <ArrowRight className="h-3.5 w-3.5" />
+                      {copy.home.readFullArticle} <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </article>
                 )}
@@ -380,17 +401,17 @@ export default async function HomePage() {
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-strong pb-3 mb-8">
                 <div>
                   <span className="text-xs font-semibold text-haldi">
-                    काव्य-मंच · कविता, ग़ज़ल आ पारंपरिक निर्गुण
+                    {copy.home.poetryBadge}
                   </span>
                   <h2 className="font-display font-bold text-3xl md:text-4xl text-ink mt-1">
-                    कविता, ग़ज़ल आ लोकगीत
+                    {copy.home.poetryTitle}
                   </h2>
                 </div>
                 <Link
                   href="/category/kavita-ghazal"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-gerua hover:underline"
                 >
-                  सब कविता देखीं <ArrowRight className="h-4 w-4" />
+                  {copy.home.seeAllPoetry} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
@@ -405,7 +426,7 @@ export default async function HomePage() {
                       <div className="flex items-center justify-between gap-2 mb-3">
                         {poem.category && (
                           <span className="rounded bg-gerua-soft px-2.5 py-0.5 text-xs font-medium text-gerua">
-                            {poem.category.name}
+                            {pickLocalizedName(locale, poem.category.name, poem.category.nameEn)}
                           </span>
                         )}
                         <span className="text-haldi text-sm">❖</span>
@@ -420,7 +441,7 @@ export default async function HomePage() {
                           href={`/authors/${poem.author.slug}`}
                           className="text-sm font-medium text-ink-secondary hover:text-gerua mt-1"
                         >
-                          — {poem.author.name}
+                          — {pickLocalizedName(locale, poem.author.name, poem.author.nameEn)}
                         </Link>
                       )}
 
@@ -443,7 +464,7 @@ export default async function HomePage() {
                         href={`/read/${poem.slug}`}
                         className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-gerua hover:underline"
                       >
-                        पूरा रचना पढ़ीं <ArrowRight className="h-4 w-4" />
+                        {copy.home.readFullWork} <ArrowRight className="h-4 w-4" />
                       </Link>
                     </article>
                   );
@@ -459,23 +480,23 @@ export default async function HomePage() {
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-strong pb-3 mb-8">
               <div>
                 <span className="text-xs font-semibold text-gerua">
-                  साहित्यिक गद्य · कहानी, संपादकीय आ निबंध
+                  {copy.home.proseBadge}
                 </span>
                 <h2 className="font-display font-bold text-3xl md:text-4xl text-ink mt-1">
-                  कथा-कहानी, बतकूचन आ चिंतन
+                  {copy.home.proseTitle}
                 </h2>
               </div>
               <Link
                 href="/explore"
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-gerua hover:underline"
               >
-                पूरा अभिलेखागार <ArrowRight className="h-4 w-4" />
+                {copy.home.fullArchive} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
               {literaryProse.map((post) => (
-                <PostCard key={post.id} post={post} />
+                <PostCard key={post.id} post={post} locale={locale} />
               ))}
             </div>
           </div>
@@ -506,7 +527,7 @@ export default async function HomePage() {
                     </div>
                   )}
                   <div>
-                    <span className="text-xs font-semibold text-gerua">साहित्यिक उद्धरण</span>
+                    <span className="text-xs font-semibold text-gerua">{copy.home.quoteLabel}</span>
                     <p className="font-reading text-xl leading-[1.85] text-ink mt-2">
                       “सांस्कृतिक आ बौद्धिक विविधता के बिनास के सबसे बाउर प्रभाव, भाषा सभ प पड़ि
                       रहल बा।”
@@ -518,7 +539,7 @@ export default async function HomePage() {
                       href={`/read/${kenHaleStory.slug}`}
                       className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gerua hover:underline"
                     >
-                      पूरी चर्चा पढ़ीं <ArrowRight className="h-4 w-4" />
+                      {copy.home.readDiscussion} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 </div>
@@ -539,7 +560,7 @@ export default async function HomePage() {
                   <div>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-haldi">
                       <Sparkles className="h-3.5 w-3.5" />
-                      आज के विचार · चिंतन
+                      {copy.home.thoughtBadge}
                     </span>
                     <h3 className="font-display font-bold text-2xl leading-[1.35] text-ink mt-2">
                       “हम बानी काहें कि हमनी के बानी जा”
@@ -551,7 +572,7 @@ export default async function HomePage() {
                       href={`/read/${ubuntuStory.slug}`}
                       className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-gerua hover:underline"
                     >
-                      नबीन कुमार के लेख पढ़ीं <ArrowRight className="h-4 w-4" />
+                      {copy.home.readAuthorArticle} <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 </div>
@@ -566,44 +587,47 @@ export default async function HomePage() {
             <div>
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border-strong pb-3 mb-7">
                 <h2 className="font-display font-bold text-2xl md:text-3xl text-ink">
-                  प्रमुख रचनाकार आ संपादन मंडल
+                  {copy.home.authorsTitle}
                 </h2>
                 <Link
                   href="/authors"
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-gerua hover:underline"
                 >
-                  सब रचनाकार देखीं <ArrowRight className="h-4 w-4" />
+                  {copy.home.seeAllAuthors} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {allAuthors.slice(0, 8).map((author) => (
-                  <Link
-                    key={author.id}
-                    href={`/authors/${author.slug}`}
-                    className="group rounded-lg border border-border-subtle bg-surface/60 p-4 hover:border-gerua transition-colors flex items-center gap-3.5"
-                  >
-                    <div className="h-12 w-12 rounded-full bg-gerua-soft border border-gerua/20 text-gerua font-display font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden">
-                      {author.avatarUrl ? (
-                        <img
-                          src={author.avatarUrl}
-                          alt={author.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        author.name.slice(0, 1)
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-display font-semibold text-base text-ink group-hover:text-gerua truncate">
-                        {author.name}
-                      </h3>
-                      <p className="text-xs text-ink-muted truncate">
-                        {author.location || "आखर परिवार"}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                {allAuthors.slice(0, 8).map((author) => {
+                  const displayName = pickLocalizedName(locale, author.name, author.nameEn);
+                  return (
+                    <Link
+                      key={author.id}
+                      href={`/authors/${author.slug}`}
+                      className="group rounded-lg border border-border-subtle bg-surface/60 p-4 hover:border-gerua transition-colors flex items-center gap-3.5"
+                    >
+                      <div className="h-12 w-12 rounded-full bg-gerua-soft border border-gerua/20 text-gerua font-display font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden">
+                        {author.avatarUrl ? (
+                          <img
+                            src={author.avatarUrl}
+                            alt={displayName}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          displayName.slice(0, 1)
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-display font-semibold text-base text-ink group-hover:text-gerua truncate">
+                          {displayName}
+                        </h3>
+                        <p className="text-xs text-ink-muted truncate">
+                          {author.location || copy.home.aakharFamily}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
@@ -620,7 +644,7 @@ export default async function HomePage() {
                 </div>
                 <div className="lg:col-span-7 space-y-3">
                   <span className="text-xs font-semibold text-gerua">
-                    आखर सांस्कृतिक अभियान · भाषा चेतना
+                    {copy.home.campaignBadge}
                   </span>
                   <h2 className="font-display font-bold text-2xl md:text-3xl text-ink leading-[1.35]">
                     {rallyStory.title}
@@ -633,13 +657,13 @@ export default async function HomePage() {
                       href={`/read/${rallyStory.slug}`}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-gerua hover:underline"
                     >
-                      अभियान के बारे में पढ़ीं <ArrowRight className="h-4 w-4" />
+                      {copy.home.readCampaign} <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href="/about"
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-gerua"
                     >
-                      आखर के परिचय देखीं →
+                      {copy.home.aboutAakhar}
                     </Link>
                   </div>
                 </div>
@@ -655,33 +679,32 @@ export default async function HomePage() {
               <div className="lg:col-span-6 space-y-4 lg:border-r lg:border-border-subtle lg:pr-8">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gerua">
                   <Feather className="h-4 w-4" />
-                  आखर चौपाल · लेखक मंच
+                  {copy.home.submitBadge}
                 </span>
                 <h2 className="font-display font-bold text-2xl md:text-3xl text-ink">
-                  रउओ आपन मौलिक भोजपुरी रचना भेजीं
+                  {copy.home.submitTitle}
                 </h2>
                 <p className="font-reading text-lg leading-[1.7] text-ink-secondary">
-                  आपन अप्रकाशित कविता, ग़ज़ल, कहानी, लेख, लोकगीत भा समीक्षा हिंदी यूनिकोड में
-                  सीधे संपादन मंडल लगे भेजीं। समीक्षा के बाद आखर पर प्रकाशित कइल जाई।
+                  {copy.home.submitDesc}
                 </p>
                 <Link
                   href="/submit"
                   className="inline-flex items-center gap-2 rounded-md bg-gerua px-5 py-2.5 text-sm font-semibold text-pure hover:bg-gerua-hover transition-colors"
                 >
                   <Feather className="h-4 w-4" />
-                  <span>आपन रचना भेजीं</span>
+                  <span>{copy.topBar.submitWork}</span>
                 </Link>
               </div>
 
               <div className="lg:col-span-6 space-y-4 flex flex-col justify-center">
                 <span className="text-xs font-semibold text-haldi">
-                  ईमेल समाचार पत्रिका · Newsletter
+                  {copy.home.newsletterBadge}
                 </span>
                 <h2 className="font-display font-bold text-2xl md:text-3xl text-ink">
-                  नयका अंक आ खास रचना सीधे ईमेल पर पाईं
+                  {copy.home.newsletterTitle}
                 </h2>
                 <p className="text-sm leading-[1.7] text-ink-secondary">
-                  हर नयका ई-पत्रिका अंक आ चुनल भोजपुरी साहित्य के सूचना सीधे राउर इनबॉक्स में।
+                  {copy.home.newsletterDesc}
                 </p>
                 <NewsletterForm />
               </div>

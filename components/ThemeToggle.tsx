@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useLocale } from "./LanguageProvider";
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { copy } = useLocale();
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
 
@@ -24,14 +26,14 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  const label = theme === "dark" ? "दिन मोड" : "रात मोड";
+  const label = theme === "dark" ? copy.topBar.dayMode : copy.topBar.nightMode;
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
       aria-label={theme === "dark" ? "Switch to day mode" : "Switch to night mode"}
-      title={theme === "dark" ? "दिन मोड (Day Mode)" : "रात मोड (Night Mode)"}
+      title={theme === "dark" ? copy.topBar.dayMode : copy.topBar.nightMode}
       className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-pure px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-gerua hover:text-gerua transition-colors cursor-pointer"
     >
       {mounted && theme === "dark" ? (
@@ -39,7 +41,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       ) : (
         <Moon className="h-3.5 w-3.5 text-ink-secondary" />
       )}
-      {!compact && <span className="hidden sm:inline">{mounted ? label : "रात मोड"}</span>}
+      {!compact && <span className="hidden sm:inline">{mounted ? label : copy.topBar.nightMode}</span>}
     </button>
   );
 }

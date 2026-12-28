@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { MagazineCoverImage } from "./MagazineCoverImage";
+import { useLocale } from "./LanguageProvider";
 
 export interface DownloadModalItem {
   id: string;
@@ -112,6 +113,7 @@ export function MagazineDownloadModal({
   skipTag = "आखर",
   onClose,
 }: MagazineDownloadModalProps) {
+  const { copy } = useLocale();
   const [step, setStep] = useState<ModalStep>(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -162,17 +164,15 @@ export function MagazineDownloadModal({
           triggerBrowserDownload(url, `${slug}.pdf`);
         } else if (probe.status === 403) {
           setDownloadState("private");
-          setDownloadMessage(
-            "ई PDF फाइल अभी Google Drive पर प्राइवेट (Restricted) बा। कृपया Drive फोल्डर के शेयरिंग 'Anyone with the link' करीं।"
-          );
+          setDownloadMessage(copy.modal.privateMessage);
         } else {
           setDownloadState("error");
-          setDownloadMessage("डाउनलोड शुरू ना हो पावल। नीचे दिहल लिंक से कोशिश करीं।");
+          setDownloadMessage(copy.modal.downloadStartErr);
         }
       } catch {
         if (cancelled) return;
         setDownloadState("error");
-        setDownloadMessage("डाउनलोड शुरू ना हो पावल। नीचे दिहल लिंक से कोशिश करीं।");
+        setDownloadMessage(copy.modal.downloadStartErr);
       }
     }
 
@@ -230,7 +230,7 @@ export function MagazineDownloadModal({
 
           if (!res.ok || !data.ok || !data.downloadUrl) {
             setDownloadState("error");
-            setDownloadMessage(data.error || "डाउनलोड लिंक बनावे में दिक्कत आइल।");
+            setDownloadMessage(data.error || copy.modal.linkErr);
             return;
           }
 
@@ -242,7 +242,7 @@ export function MagazineDownloadModal({
         } catch {
           if (cancelled) return;
           setDownloadState("error");
-          setDownloadMessage("नेटवर्क समस्या बा। कृपया फेर से कोशिश करीं।");
+          setDownloadMessage(copy.modal.networkErr);
         }
       })();
     } else {
@@ -302,13 +302,13 @@ export function MagazineDownloadModal({
       );
       const data = (await res.json()) as { ok?: boolean; leadId?: string; error?: string };
       if (!res.ok || !data.ok || !data.leadId) {
-        setError(data.error || "जानकारी सबमिट करे में दिक्कत आइल।");
+        setError(data.error || copy.modal.submitErr);
         return;
       }
       setLeadId(data.leadId);
       setStep(2);
     } catch {
-      setError("नेटवर्क समस्या बा। कृपया फेर से कोशिश करीं।");
+      setError(copy.modal.networkErr);
     } finally {
       setSubmitting(false);
     }
@@ -343,7 +343,7 @@ export function MagazineDownloadModal({
         error?: string;
       };
       if (!res.ok || !data.ok || !data.downloadUrl) {
-        setError(data.error || "डाउनलोड लिंक बनावे में दिक्कत आइल।");
+        setError(data.error || copy.modal.linkErr);
         return;
       }
 
@@ -371,19 +371,17 @@ export function MagazineDownloadModal({
           triggerBrowserDownload(data.downloadUrl, `${magazine.slug}.pdf`);
         } else if (probe.status === 403) {
           setDownloadState("private");
-          setDownloadMessage(
-            "ई PDF फाइल अभी Google Drive पर प्राइवेट (Restricted) बा। कृपया Drive फोल्डर के शेयरिंग 'Anyone with the link' करीं।"
-          );
+          setDownloadMessage(copy.modal.privateMessage);
         } else {
           setDownloadState("error");
-          setDownloadMessage("डाउनलोड शुरू ना हो पावल। नीचे दिहल लिंक से कोशिश करीं।");
+          setDownloadMessage(copy.modal.downloadStartErr);
         }
       } catch {
         setDownloadState("error");
-        setDownloadMessage("डाउनलोड शुरू ना हो पावल। नीचे दिहल लिंक से कोशिश करीं।");
+        setDownloadMessage(copy.modal.downloadStartErr);
       }
     } catch {
-      setError("नेटवर्क समस्या बा। कृपया फेर से कोशिश करीं।");
+      setError(copy.modal.networkErr);
     } finally {
       setSubmitting(false);
     }
@@ -415,9 +413,10 @@ export function MagazineDownloadModal({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 text-xs font-semibold text-gerua mb-1">
               <span>
-                {step === 1 && "चरण 1 / 2 · पाठक जानकारी"}
-                {step === 2 && "चरण 2 / 2 · सदस्यता विकल्प"}
-                {step === 3 && (isReturningUser ? "तुरंत डाउनलोड" : "डाउनलोड तैयार बा")}
+                {step === 1 && copy.modal.step1Header}
+                {step === 2 && copy.modal.step2Header}
+                {step === 3 &&
+                  (isReturningUser ? copy.modal.step3ReturningHeader : copy.modal.step3Header)}
               </span>
             </div>
             <h2
@@ -435,7 +434,7 @@ export function MagazineDownloadModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="बंद करीं"
+            aria-label={copy.modal.closeAria}
             className="h-8 w-8 rounded-full border border-border-strong bg-pure text-ink-secondary hover:border-gerua hover:text-gerua inline-flex items-center justify-center shrink-0 cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -447,13 +446,12 @@ export function MagazineDownloadModal({
           {step === 1 && (
             <form onSubmit={handleStep1Submit} className="space-y-4">
               <p className="text-sm text-ink-secondary leading-[1.7]">
-                ई पूरा PDF डाउनलोड करे खातिर एक बेर आपन नाम, ईमेल आ फ़ोन नंबर दीं। अगिला बेर
-                से डाउनलोड तुरंत शुरू हो जाई।
+                {copy.modal.step1Intro}
               </p>
 
               <div className="space-y-1.5">
                 <label htmlFor="lead-name" className="block text-xs font-semibold text-ink">
-                  पूरा नाम (Name) *
+                  {copy.modal.nameLabel}
                 </label>
                 <input
                   id="lead-name"
@@ -461,14 +459,14 @@ export function MagazineDownloadModal({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="जइसे: राजेश तिवारी"
+                  placeholder={copy.modal.namePlaceholder}
                   className="w-full rounded-md border border-border-strong bg-pure px-3.5 py-2.5 text-sm text-ink focus:border-gerua focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="lead-email" className="block text-xs font-semibold text-ink">
-                  ईमेल पता (Email) *
+                  {copy.modal.emailLabel}
                 </label>
                 <input
                   id="lead-email"
@@ -483,7 +481,7 @@ export function MagazineDownloadModal({
 
               <div className="space-y-1.5">
                 <label htmlFor="lead-phone" className="block text-xs font-semibold text-ink">
-                  फ़ोन नंबर (Phone No.) *
+                  {copy.modal.phoneLabel}
                 </label>
                 <input
                   id="lead-phone"
@@ -508,7 +506,7 @@ export function MagazineDownloadModal({
                 className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-gerua px-5 py-2.5 text-sm font-semibold text-pure hover:bg-gerua-hover disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>आगे बढ़ीं →</span>
+                <span>{copy.modal.continueBtn}</span>
               </button>
             </form>
           )}
@@ -516,8 +514,7 @@ export function MagazineDownloadModal({
           {step === 2 && (
             <form onSubmit={handleStep2Submit} className="space-y-4">
               <p className="text-sm text-ink-secondary leading-[1.7]">
-                का रउआ नयका अंक, किताब, साहित्यिक आयोजन आ खास रचना के सूचना पावे खातिर आखर से
-                जुड़ल चाहब?
+                {copy.modal.step2Intro}
               </p>
 
               <div className="space-y-3">
@@ -531,10 +528,10 @@ export function MagazineDownloadModal({
                   <div className="space-y-0.5">
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
                       <Mail className="h-4 w-4 text-gerua" />
-                      आखर ईमेल समाचार पत्रिका (Newsletter) से जुड़ीं
+                      {copy.modal.newsletterOptTitle}
                     </span>
                     <p className="text-xs text-ink-muted">
-                      हर नयका अंक, पुस्तक आ चुनल भोजपुरी साहित्य सीधे ईमेल पर।
+                      {copy.modal.newsletterOptDesc}
                     </p>
                   </div>
                 </label>
@@ -549,10 +546,10 @@ export function MagazineDownloadModal({
                   <div className="space-y-0.5">
                     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
                       <MessageCircle className="h-4 w-4 text-success" />
-                      आखर WhatsApp चैनल से जुड़ीं
+                      {copy.modal.whatsappOptTitle}
                     </span>
                     <p className="text-xs text-ink-muted">
-                      सीधे WhatsApp पर नयका पत्रिका आ साहित्यिक खबर पाईं।
+                      {copy.modal.whatsappOptDesc}
                     </p>
                   </div>
                 </label>
@@ -566,7 +563,7 @@ export function MagazineDownloadModal({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-success hover:underline"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
-                  <span>WhatsApp चैनल अभी खोलीं</span>
+                  <span>{copy.modal.openWhatsappNow}</span>
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
@@ -587,7 +584,7 @@ export function MagazineDownloadModal({
                 ) : (
                   <Download className="h-4 w-4" />
                 )}
-                <span>सबमिट करीं आ PDF डाउनलोड करीं</span>
+                <span>{copy.modal.submitDownloadBtn}</span>
               </button>
             </form>
           )}
@@ -599,8 +596,8 @@ export function MagazineDownloadModal({
                   <Loader2 className="h-8 w-8 animate-spin text-gerua mx-auto" />
                   <p className="text-sm text-ink-secondary">
                     {isReturningUser
-                      ? `स्वागत बा, ${name}! PDF डाउनलोड तैयार हो रहल बा…`
-                      : "PDF डाउनलोड तैयार हो रहल बा…"}
+                      ? copy.modal.checkingReturning.replace("{name}", name)
+                      : copy.modal.checkingDefault}
                   </p>
                 </div>
               )}
@@ -610,11 +607,11 @@ export function MagazineDownloadModal({
                   <CheckCircle2 className="h-10 w-10 text-success mx-auto" />
                   <h3 className="font-display font-bold text-2xl text-ink">
                     {isReturningUser
-                      ? `स्वागत बा, ${name}! डाउनलोड शुरू हो गइल`
-                      : "धन्यवाद! डाउनलोड शुरू हो गइल"}
+                      ? copy.modal.startedReturning.replace("{name}", name)
+                      : copy.modal.startedDefault}
                   </h3>
                   <p className="text-sm text-ink-secondary">
-                    अगर PDF अपने आप डाउनलोड ना भइल होखे त नीचे बटन पर क्लिक करीं।
+                    {copy.modal.startedHint}
                   </p>
                 </div>
               )}
@@ -625,8 +622,8 @@ export function MagazineDownloadModal({
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>
                       {downloadState === "private"
-                        ? "Google Drive अनुमति जरूरी बा"
-                        : "ऑटो-डाउनलोड में समस्या आइल"}
+                        ? copy.modal.privateTitle
+                        : copy.modal.errorTitle}
                     </span>
                   </div>
                   <p className="text-xs text-ink-secondary leading-[1.6]">{downloadMessage}</p>
@@ -641,7 +638,7 @@ export function MagazineDownloadModal({
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-gerua px-4 py-2.5 text-sm font-semibold text-pure hover:bg-gerua-hover transition-colors"
                   >
                     <Download className="h-4 w-4" />
-                    <span>PDF फेर से डाउनलोड करीं</span>
+                    <span>{copy.modal.retryDownload}</span>
                   </a>
                 )}
 
@@ -653,7 +650,7 @@ export function MagazineDownloadModal({
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-md border border-border-strong bg-pure px-4 py-2.5 text-sm font-medium text-ink hover:border-gerua hover:text-gerua transition-colors"
                   >
                     <ExternalLink className="h-4 w-4" />
-                    <span>{isDriveDirect ? "Google Drive पर खोलीं" : "सीधे लिंक से खोलीं"}</span>
+                    <span>{isDriveDirect ? copy.modal.openDrive : copy.modal.openDirect}</span>
                   </a>
                 )}
               </div>
@@ -667,23 +664,21 @@ export function MagazineDownloadModal({
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>
-                    {!joinedWhatsApp
-                      ? "नयका अंक खातिर WhatsApp चैनल से जुड़ीं"
-                      : "आखर WhatsApp चैनल से जुड़ीं"}
+                    {!joinedWhatsApp ? copy.modal.joinWhatsappReminder : copy.modal.joinWhatsapp}
                   </span>
                 </a>
               )}
 
               {email && (
                 <div className="pt-3 mt-2 border-t border-border-subtle flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-ink-muted">
-                  <span>रउआ {email} के रूप में डाउनलोड कर रहल बानी</span>
+                  <span>{copy.modal.downloadingAs.replace("{email}", email)}</span>
                   <span>·</span>
                   <button
                     type="button"
                     onClick={handleResetSavedProfile}
                     className="font-semibold text-gerua hover:underline cursor-pointer"
                   >
-                    विवरण बदलीं (Not you?)
+                    {copy.modal.notYou}
                   </button>
                 </div>
               )}

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
+import { getCopy } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 import { BrandMark } from "./BrandMark";
 
 const SOCIALS = [
@@ -52,7 +54,10 @@ const SOCIALS = [
   },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const locale = await getServerLocale();
+  const copy = getCopy(locale);
+
   return (
     <footer className="w-full bg-surface border-t-2 border-ink mt-auto">
       <div className="mx-auto max-w-[1560px] px-4 sm:px-6 lg:px-10 py-12 lg:py-16">
@@ -61,55 +66,62 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <BrandMark size="md" />
             <p className="font-reading text-base leading-[1.75] text-ink-secondary max-w-md">
-              आखर भोजपुरी — माई भाखा, लोकसाहित्य, कविता, कथा-कहानी, सांस्कृतिक पत्रकारिता आ
-              डिजिटल ई-पत्रिका के समर्पित अभिलेखागार।
+              {copy.footer.brandDesc}
             </p>
             <p className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-haldi" />
-              एगो डेग भोजपुरी साहित्य खातिर
+              {copy.footer.motto}
             </p>
           </div>
 
           {/* Sections Column */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="font-display text-lg font-semibold text-ink border-b border-border-strong pb-2">
-              मुख्य स्तंभ <span className="text-xs font-ui font-normal text-ink-muted">Sections</span>
+              {copy.footer.sectionsHeading}{" "}
+              <span className="text-xs font-ui font-normal text-ink-muted">
+                {copy.footer.sectionsSub}
+              </span>
             </h3>
             <ul className="space-y-2 text-sm text-ink-secondary">
-              <li><Link href="/category/aapan-baat" className="hover:text-gerua transition-colors">आपन बात (संपादकीय)</Link></li>
-              <li><Link href="/category/kavita-ghazal" className="hover:text-gerua transition-colors">कविता आ ग़ज़ल</Link></li>
-              <li><Link href="/category/loksahitya" className="hover:text-gerua transition-colors">लोकसाहित्य आ निर्गुण</Link></li>
-              <li><Link href="/category/katha-kahani" className="hover:text-gerua transition-colors">कथा-कहानी / बतकूचन</Link></li>
-              <li><Link href="/category/chintan" className="hover:text-gerua transition-colors">चिंतन आ निबंध</Link></li>
-              <li><Link href="/category/dharohar" className="hover:text-gerua transition-colors">धरोहर आ अभिलेखागार</Link></li>
-              <li><Link href="/category/samachar" className="hover:text-gerua transition-colors">गतिविधि</Link></li>
+              <li><Link href="/category/aapan-baat" className="hover:text-gerua transition-colors">{copy.footer.links.editorial}</Link></li>
+              <li><Link href="/category/kavita-ghazal" className="hover:text-gerua transition-colors">{copy.footer.links.kavita}</Link></li>
+              <li><Link href="/category/loksahitya" className="hover:text-gerua transition-colors">{copy.footer.links.loksahitya}</Link></li>
+              <li><Link href="/category/katha-kahani" className="hover:text-gerua transition-colors">{copy.footer.links.katha}</Link></li>
+              <li><Link href="/category/chintan" className="hover:text-gerua transition-colors">{copy.footer.links.chintan}</Link></li>
+              <li><Link href="/category/dharohar" className="hover:text-gerua transition-colors">{copy.footer.links.dharohar}</Link></li>
+              <li><Link href="/category/samachar" className="hover:text-gerua transition-colors">{copy.footer.links.news}</Link></li>
             </ul>
           </div>
 
           {/* Quick Links */}
           <div className="lg:col-span-2 space-y-3">
             <h3 className="font-display text-lg font-semibold text-ink border-b border-border-strong pb-2">
-              उपयोगी कड़ी
+              {copy.footer.quickLinksHeading}
             </h3>
             <ul className="space-y-2 text-sm text-ink-secondary">
-              <li><Link href="/magazines" className="hover:text-gerua transition-colors">ई-पत्रिका संग्रह</Link></li>
-              <li><Link href="/authors" className="hover:text-gerua transition-colors">रचनाकार मंडल</Link></li>
-              <li><Link href="/explore" className="hover:text-gerua transition-colors">सब रचना खोजीं</Link></li>
-              <li><Link href="/submit" className="hover:text-gerua transition-colors">आपन रचना भेजीं</Link></li>
-              <li><Link href="/about" className="hover:text-gerua transition-colors">हमनी के परिचय</Link></li>
-              <li><Link href="/admin" className="hover:text-gerua transition-colors">संपादकीय CMS</Link></li>
+              <li><Link href="/magazines" className="hover:text-gerua transition-colors">{copy.footer.links.magazines}</Link></li>
+              <li><Link href="/kitab-ghar" className="hover:text-gerua transition-colors">{copy.footer.links.kitabGhar}</Link></li>
+              <li><Link href="/patra-patrika" className="hover:text-gerua transition-colors">{copy.footer.links.patraPatrika}</Link></li>
+              <li><Link href="/authors" className="hover:text-gerua transition-colors">{copy.footer.links.authors}</Link></li>
+              <li><Link href="/explore" className="hover:text-gerua transition-colors">{copy.footer.links.explore}</Link></li>
+              <li><Link href="/submit" className="hover:text-gerua transition-colors">{copy.footer.links.submit}</Link></li>
+              <li><Link href="/about" className="hover:text-gerua transition-colors">{copy.footer.links.about}</Link></li>
+              <li><Link href="/admin" className="hover:text-gerua transition-colors">{copy.footer.links.admin}</Link></li>
             </ul>
           </div>
 
           {/* Contact & Socials Column */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="font-display text-lg font-semibold text-ink border-b border-border-strong pb-2">
-              संपर्क आ सोशल <span className="text-xs font-ui font-normal text-ink-muted">Contact</span>
+              {copy.footer.contactHeading}{" "}
+              <span className="text-xs font-ui font-normal text-ink-muted">
+                {copy.footer.contactSub}
+              </span>
             </h3>
             <div className="space-y-2.5 text-sm text-ink-secondary pt-1">
               <p className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-gerua shrink-0 mt-1" />
-                <span>ग्राम पोस्ट- पंजवार (पोखरी), सिवान, बिहार — 841509</span>
+                <span>{copy.footer.address}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-gerua shrink-0" />
@@ -122,7 +134,7 @@ export function Footer() {
               </p>
             </div>
             <div className="pt-2 space-y-2">
-              <p className="text-xs font-medium text-ink-muted">सोशल मीडिया पर जुड़ीं</p>
+              <p className="text-xs font-medium text-ink-muted">{copy.footer.followSocial}</p>
               <div className="flex items-center gap-2.5">
                 {SOCIALS.map((social) => (
                   <a
@@ -143,8 +155,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted">
-          <p>© {new Date().getFullYear()} आखर भोजपुरी · सर्वाधिकार सुरक्षित।</p>
-          <p>एगो डेग भोजपुरी साहित्य खातिर — सब पद अवैतनिक बा।</p>
+          <p>© {new Date().getFullYear()} {copy.footer.copyright}</p>
+          <p>{copy.footer.unpaidNote}</p>
         </div>
       </div>
     </footer>

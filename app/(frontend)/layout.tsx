@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Eczar, Tiro_Devanagari_Hindi, IBM_Plex_Sans_Devanagari } from "next/font/google";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { getServerLocale } from "@/lib/i18n-server";
 import "./globals.css";
 
 const eczar = Eczar({
@@ -68,10 +70,12 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getServerLocale();
+
   return (
     <html
-      lang="bho"
+      lang={locale}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${eczar.variable} ${tiroDevanagari.variable} ${ibmPlexDevanagari.variable}`}
@@ -80,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen flex flex-col bg-paper text-ink antialiased">
-        {children}
+        <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
       </body>
     </html>
   );

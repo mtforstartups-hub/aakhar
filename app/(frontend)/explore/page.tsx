@@ -4,6 +4,8 @@ import { BookOpen, MapPin, Search } from "lucide-react";
 import { Masthead } from "@/components/Masthead";
 import { Footer } from "@/components/Footer";
 import { PostCard } from "@/components/PostCard";
+import { getCopy, pickLocalizedName, pickLocalizedTitle } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n-server";
 import {
   getAuthors,
   getCategories,
@@ -29,12 +31,14 @@ async function ExploreResults({ searchParams }: ExploreProps) {
   const format = (sp.format || "").trim();
   const categorySlug = (sp.category || "").trim();
 
-  const [posts, magazines, authors, categories] = await Promise.all([
+  const [posts, magazines, authors, categories, locale] = await Promise.all([
     getPublishedPosts(100),
     getPublishedMagazines(),
     getAuthors(),
     getCategories(),
+    getServerLocale(),
   ]);
+  const copy = getCopy(locale);
 
   const filteredPosts = posts.filter((post) => {
     if (format && post.format !== format) return false;
@@ -87,11 +91,11 @@ async function ExploreResults({ searchParams }: ExploreProps) {
   const totalMatches = filteredPosts.length + matchedMagazines.length + matchedAuthors.length;
 
   const formats = [
-    { key: "", label: "सब रूप" },
-    { key: "article", label: "लेख / निबंध" },
-    { key: "poetry", label: "कविता / ग़ज़ल" },
-    { key: "story", label: "कथा-कहानी" },
-    { key: "news", label: "गतिविधि" },
+    { key: "", label: copy.pages.exploreFormats.all },
+    { key: "article", label: copy.pages.exploreFormats.article },
+    { key: "poetry", label: copy.pages.exploreFormats.poetry },
+    { key: "story", label: copy.pages.exploreFormats.story },
+    { key: "news", label: copy.pages.exploreFormats.news },
   ];
 
   return (
@@ -99,15 +103,21 @@ async function ExploreResults({ searchParams }: ExploreProps) {
       <div className="border-b-2 border-ink pb-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div>
           <span className="text-xs font-semibold text-gerua">
-            अभिलेखागार आ खोज · Archive & Explore
+            {copy.pages.exploreEyebrow}
           </span>
           <h1 className="font-display font-bold text-3xl md:text-4xl text-ink mt-1">
-            {rawQuery ? `“${rawQuery}” के खोज परिणाम` : "सब भोजपुरी साहित्य आ रचना"}
+            {rawQuery
+              ? `“${rawQuery}” ${copy.pages.exploreQuerySuffix}`
+              : copy.pages.exploreDefaultTitle}
           </h1>
           <p className="text-sm text-ink-secondary mt-1.5">
-            {rawQuery
-              ? `कुल ${totalMatches} परिणाम मिलल (${filteredPosts.length} रचना, ${matchedMagazines.length} ई-पत्रिका, ${matchedAuthors.length} रचनाकार)।`
-              : `कुल ${filteredPosts.length} प्रकाशित रचना।`}
+            {locale === "en"
+              ? rawQuery
+                ? `${totalMatches} results (${filteredPosts.length} works, ${matchedMagazines.length} issues, ${matchedAuthors.length} authors).`
+                : `${filteredPosts.length} published works.`
+              : rawQuery
+                ? `कुल ${totalMatches} परिणाम मिलल (${filteredPosts.length} रचना, ${matchedMagazines.length} ई-पत्रिका, ${matchedAuthors.length} रचनाकार)।`
+                : `कुल ${filteredPosts.length} प्रकाशित रचना।`}
           </p>
         </div>
 
@@ -116,12 +126,12 @@ async function ExploreResults({ searchParams }: ExploreProps) {
             type="text"
             name="q"
             defaultValue={rawQuery}
-            placeholder="शीर्षक, लेखक, कविता भा पत्रिका खोजीं…"
+            placeholder={copy.pages.explorePlaceholder}
             className="w-full rounded-md border border-border-strong bg-pure pl-4 pr-12 py-2.5 text-sm text-ink focus:border-gerua focus:outline-none"
           />
           <button
             type="submit"
-            aria-label="खोजीं"
+            aria-label={copy.header.searchSubmit}
             className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded bg-gerua text-pure inline-flex items-center justify-center hover:bg-gerua-hover cursor-pointer"
           >
             <Search className="h-4 w-4" />
@@ -132,7 +142,9 @@ async function ExploreResults({ searchParams }: ExploreProps) {
       {/* Filters */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-ink-muted mr-1">विधा:</span>
+          <span className="text-xs font-semibold text-ink-muted mr-1">
+            {copy.pages.exploreFormatLabel}
+          </span>
           {formats.map((f) => {
             const active = format === f.key;
             const qs = new URLSearchParams();
@@ -156,7 +168,9 @@ async function ExploreResults({ searchParams }: ExploreProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-ink-muted mr-1">स्तंभ:</span>
+          <span className="text-xs font-semibold text-ink-muted mr-1">
+            {copy.pages.exploreCategoryLabel}
+          </span>
           <Link
             href={`/explore${
               rawQuery || format
@@ -172,7 +186,7 @@ async function ExploreResults({ searchParams }: ExploreProps) {
                 : "bg-surface text-ink-secondary border-border-subtle hover:border-gerua"
             }`}
           >
-            सब स्तंभ
+            {copy.pages.exploreAllCategories}
           </Link>
           {categories.map((cat) => {
             const qs = new URLSearchParams({ category: cat.slug });
@@ -188,7 +202,7 @@ async function ExploreResults({ searchParams }: ExploreProps) {
                     : "bg-surface text-ink-secondary border-border-subtle hover:border-gerua"
                 }`}
               >
-                {cat.name}
+                {pickLocalizedName(locale, cat.name, cat.nameEn)}
               </Link>
             );
           })}
@@ -200,7 +214,7 @@ async function ExploreResults({ searchParams }: ExploreProps) {
         <section className="space-y-4">
           <h2 className="font-display font-bold text-2xl text-ink border-b border-border-strong pb-2 inline-flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-gerua" />
-            ई-पत्रिका परिणाम ({matchedMagazines.length})
+            {copy.pages.exploreMagResults} ({matchedMagazines.length})
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {matchedMagazines.map((mag) => (
@@ -211,15 +225,17 @@ async function ExploreResults({ searchParams }: ExploreProps) {
               >
                 <img
                   src={mag.coverImage || "/brand/folk-aakhar-banner.jpg"}
-                  alt={mag.title}
+                  alt={pickLocalizedTitle(locale, mag.title, mag.subtitle)}
                   className="h-24 w-20 object-cover rounded border border-border-subtle shrink-0"
                 />
                 <div className="min-w-0">
                   <span className="text-xs font-medium text-gerua">{mag.issuePeriod}</span>
                   <h3 className="font-display font-bold text-lg text-ink group-hover:text-gerua line-clamp-2">
-                    {mag.title}
+                    {pickLocalizedTitle(locale, mag.title, mag.subtitle)}
                   </h3>
-                  <p className="text-xs text-ink-muted mt-1">{mag.pageCount} पन्ना (Flipbook)</p>
+                  <p className="text-xs text-ink-muted mt-1">
+                    {mag.pageCount} {copy.home.pagesSuffix} (Flipbook)
+                  </p>
                 </div>
               </Link>
             ))}
@@ -231,39 +247,42 @@ async function ExploreResults({ searchParams }: ExploreProps) {
       {matchedAuthors.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-display font-bold text-2xl text-ink border-b border-border-strong pb-2">
-            रचनाकार परिणाम ({matchedAuthors.length})
+            {copy.pages.exploreAuthorResults} ({matchedAuthors.length})
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {matchedAuthors.map((author) => (
-              <Link
-                key={author.id}
-                href={`/authors/${author.slug}`}
-                className="group rounded-lg border border-border-subtle bg-surface p-4 hover:border-gerua transition-colors flex items-center gap-3"
-              >
-                <div className="h-11 w-11 rounded-full bg-gerua-soft text-gerua font-display font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">
-                  {author.avatarUrl ? (
-                    <img
-                      src={author.avatarUrl}
-                      alt={author.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    author.name.slice(0, 1)
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-display font-semibold text-base text-ink group-hover:text-gerua truncate">
-                    {author.name}
-                  </h3>
-                  {author.location && (
-                    <p className="text-xs text-ink-muted inline-flex items-center gap-1 truncate">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      {author.location}
-                    </p>
-                  )}
-                </div>
-              </Link>
-            ))}
+            {matchedAuthors.map((author) => {
+              const displayName = pickLocalizedName(locale, author.name, author.nameEn);
+              return (
+                <Link
+                  key={author.id}
+                  href={`/authors/${author.slug}`}
+                  className="group rounded-lg border border-border-subtle bg-surface p-4 hover:border-gerua transition-colors flex items-center gap-3"
+                >
+                  <div className="h-11 w-11 rounded-full bg-gerua-soft text-gerua font-display font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden">
+                    {author.avatarUrl ? (
+                      <img
+                        src={author.avatarUrl}
+                        alt={displayName}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      displayName.slice(0, 1)
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display font-semibold text-base text-ink group-hover:text-gerua truncate">
+                      {displayName}
+                    </h3>
+                    {author.location && (
+                      <p className="text-xs text-ink-muted inline-flex items-center gap-1 truncate">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        {author.location}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}
@@ -272,26 +291,24 @@ async function ExploreResults({ searchParams }: ExploreProps) {
       <section className="space-y-4">
         {rawQuery && (
           <h2 className="font-display font-bold text-2xl text-ink border-b border-border-strong pb-2">
-            रचना आ लेख ({filteredPosts.length})
+            {copy.pages.explorePostResults} ({filteredPosts.length})
           </h2>
         )}
         {filteredPosts.length === 0 && matchedMagazines.length === 0 && matchedAuthors.length === 0 ? (
           <div className="rounded-lg border border-border-subtle bg-surface p-12 text-center">
-            <p className="font-display text-2xl text-ink">कवनो परिणाम ना मिलल।</p>
-            <p className="text-sm text-ink-secondary mt-2">
-              दोसर शब्द से खोज करीं भा फ़िल्टर हटा के सब रचना देखीं।
-            </p>
+            <p className="font-display text-2xl text-ink">{copy.pages.exploreEmpty}</p>
+            <p className="text-sm text-ink-secondary mt-2">{copy.pages.exploreEmptyHint}</p>
             <Link
               href="/explore"
               className="mt-5 inline-flex items-center rounded-md bg-gerua px-5 py-2 text-sm font-medium text-pure hover:bg-gerua-hover"
             >
-              सब रचना देखीं
+              {copy.pages.exploreResetBtn}
             </Link>
           </div>
         ) : filteredPosts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
             {filteredPosts.map((post) => (
-              <PostCard key={post.id} post={post} />
+              <PostCard key={post.id} post={post} locale={locale} />
             ))}
           </div>
         ) : null}

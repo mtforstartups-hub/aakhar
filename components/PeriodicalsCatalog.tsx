@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { MagazineCoverImage } from "./MagazineCoverImage";
 import { MagazineDownloadModal } from "./MagazineDownloadModal";
+import { useLocale } from "./LanguageProvider";
+import { pickLocalizedTitle } from "@/lib/i18n";
 import type { PeriodicalRow } from "@/lib/types";
 
 interface PeriodicalsCatalogProps {
@@ -38,6 +40,7 @@ function getPaginationSlots(current: number, total: number): Array<number | "ell
 }
 
 export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCatalogProps) {
+  const { locale, copy } = useLocale();
   const [search, setSearch] = useState("");
   const [publicationSearch, setPublicationSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
@@ -233,7 +236,8 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {/* Search */}
       <div className="space-y-2">
         <label htmlFor="periodical-search" className="block text-xs font-semibold text-ink">
-          खोजीं <span className="font-normal text-ink-muted">(Search)</span>
+          {copy.catalog.searchLabel}{" "}
+          <span className="font-normal text-ink-muted">{copy.catalog.searchSub}</span>
         </label>
         <div className="relative">
           <Search className="h-4 w-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -245,7 +249,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="पत्रिका, अंक, संपादक, वर्ष…"
+            placeholder={copy.catalog.searchPeriodicalPlaceholder}
             className="w-full rounded-md border border-border-strong bg-pure pl-9 pr-3 py-2 text-sm text-ink focus:border-gerua focus:outline-none"
           />
         </div>
@@ -255,13 +259,14 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {publicationOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            पत्रिका <span className="font-normal text-ink-muted">(Publication)</span>
+            {copy.catalog.publicationLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.publicationSub}</span>
           </p>
           <input
             type="text"
             value={publicationSearch}
             onChange={(e) => setPublicationSearch(e.target.value)}
-            placeholder="पत्रिका खोज के छांटीं…"
+            placeholder={copy.catalog.filterPubPlaceholder}
             className="w-full rounded-md border border-border-subtle bg-pure px-2.5 py-1.5 text-xs text-ink focus:border-gerua focus:outline-none"
           />
           <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -293,7 +298,8 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {yearOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <label htmlFor="periodical-year" className="block text-xs font-semibold text-ink">
-            अंक वर्ष <span className="font-normal text-ink-muted">(Issue Year)</span>
+            {copy.catalog.issueYearLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.issueYearSub}</span>
           </label>
           <select
             id="periodical-year"
@@ -304,7 +310,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
             }}
             className="w-full rounded-md border border-border-strong bg-pure px-3 py-2 text-xs font-medium text-ink focus:border-gerua focus:outline-none cursor-pointer"
           >
-            <option value="">सब वर्ष (All Years)</option>
+            <option value="">{copy.catalog.allYears}</option>
             {yearOptions.map(([year, count]) => (
               <option key={year} value={String(year)}>
                 {year} ({count})
@@ -318,7 +324,8 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {tagOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            टैग <span className="font-normal text-ink-muted">(Tags)</span>
+            {copy.catalog.tagsLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.tagsSub}</span>
           </p>
           <div className="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pr-1">
             {tagOptions.map(([tag, count]) => {
@@ -346,13 +353,14 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {categoryOptions.length > 0 && (
         <div className="space-y-2 border-t border-border-subtle pt-4">
           <p className="text-xs font-semibold text-ink">
-            श्रेणी आ संपादक <span className="font-normal text-ink-muted">(Categories)</span>
+            {copy.catalog.categoriesEditorsLabel}{" "}
+            <span className="font-normal text-ink-muted">{copy.catalog.categoriesSub}</span>
           </p>
           <input
             type="text"
             value={categorySearch}
             onChange={(e) => setCategorySearch(e.target.value)}
-            placeholder="श्रेणी / संपादक छांटीं…"
+            placeholder={copy.catalog.filterEditorPlaceholder}
             className="w-full rounded-md border border-border-subtle bg-pure px-2.5 py-1.5 text-xs text-ink focus:border-gerua focus:outline-none"
           />
           <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
@@ -383,7 +391,8 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
       {/* Sort */}
       <div className="space-y-2 border-t border-border-subtle pt-4">
         <label htmlFor="periodical-sort" className="block text-xs font-semibold text-ink">
-          क्रम <span className="font-normal text-ink-muted">(Sort)</span>
+          {copy.catalog.sortLabel}{" "}
+          <span className="font-normal text-ink-muted">{copy.catalog.sortSub}</span>
         </label>
         <select
           id="periodical-sort"
@@ -394,10 +403,10 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
           }}
           className="w-full rounded-md border border-border-strong bg-pure px-3 py-2 text-xs font-medium text-ink focus:border-gerua focus:outline-none cursor-pointer"
         >
-          <option value="upload-newest">नवीनतम अपलोड पहिले (Recently Added)</option>
-          <option value="issue-newest">अंक वर्ष (नवीनतम पहिले)</option>
-          <option value="issue-oldest">अंक वर्ष (पुरान पहिले)</option>
-          <option value="title">शीर्षक अनुसार (Title A–Z)</option>
+          <option value="upload-newest">{copy.catalog.sortRecent}</option>
+          <option value="issue-newest">{copy.catalog.sortIssueNewest}</option>
+          <option value="issue-oldest">{copy.catalog.sortIssueOldest}</option>
+          <option value="title">{copy.catalog.sortTitle}</option>
         </select>
       </div>
 
@@ -408,7 +417,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
           className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-border-strong bg-paper px-3 py-2 text-xs font-semibold text-gerua hover:bg-gerua hover:text-pure transition-colors cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          सब फ़िल्टर हटाईं ({activeFilterCount})
+          {copy.catalog.resetFilters} ({activeFilterCount})
         </button>
       )}
     </div>
@@ -424,7 +433,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
           className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink cursor-pointer"
         >
           <SlidersHorizontal className="h-4 w-4 text-gerua" />
-          <span>फ़िल्टर ({activeFilterCount})</span>
+          <span>{copy.catalog.filtersTitle} ({activeFilterCount})</span>
         </button>
         {mobileFiltersOpen && (
           <div className="mt-3 rounded-xl border border-border-strong bg-surface p-5">
@@ -438,7 +447,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
         <div className="flex items-center justify-between border-b border-border-strong pb-3 mb-4">
           <h2 className="font-display font-bold text-lg text-ink inline-flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-gerua" />
-            फ़िल्टर
+            {copy.catalog.filtersTitle}
           </h2>
           {activeFilterCount > 0 && (
             <span className="rounded-full bg-gerua text-pure px-2 py-0.5 text-[11px] font-semibold tabular-nums">
@@ -454,9 +463,11 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
         {/* Active Summary Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-3">
           <p className="text-sm text-ink-secondary tabular-nums">
-            कुल <strong className="text-ink">{filteredPeriodicals.length}</strong> अंक{" "}
-            {filteredPeriodicals.length > 0 && `(${rangeStart}–${rangeEnd} देखावल जा रहल बा)`} ·
-            डाउनलोड खातिर क्लिक करीं
+            <strong className="text-ink">{filteredPeriodicals.length}</strong>{" "}
+            {copy.catalog.showingIssuesLabel}{" "}
+            {filteredPeriodicals.length > 0 &&
+              `(${rangeStart}–${rangeEnd} ${copy.catalog.showingRangeSuffix})`}{" "}
+            · {copy.catalog.clickToDownload}
           </p>
 
           {activeFilterCount > 0 && (
@@ -509,17 +520,15 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
 
         {filteredPeriodicals.length === 0 ? (
           <div className="rounded-xl border border-border-subtle bg-surface p-12 text-center space-y-3">
-            <p className="font-display text-2xl text-ink">कवनो पत्रिका अंक ना मिलल।</p>
-            <p className="text-sm text-ink-secondary">
-              कृपया दोसर खोज शब्द भा फ़िल्टर चुनीं।
-            </p>
+            <p className="font-display text-2xl text-ink">{copy.catalog.noPeriodicalResults}</p>
+            <p className="text-sm text-ink-secondary">{copy.catalog.noResultsHint}</p>
             <button
               type="button"
               onClick={resetAllFilters}
               className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-gerua px-4 py-2 text-xs font-semibold text-pure hover:bg-gerua-hover cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              सब फ़िल्टर हटाईं
+              {copy.catalog.resetFilters}
             </button>
           </div>
         ) : (
@@ -530,6 +539,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                   item.tags.find((t) => t.trim() !== "पत्र-पत्रिका") ||
                   item.publicationName ||
                   null;
+                const displayTitle = pickLocalizedTitle(locale, item.title, item.subtitle);
                 return (
                   <button
                     key={item.id}
@@ -540,7 +550,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                     <div className="relative w-full aspect-[3/4] bg-paper overflow-hidden border-b border-border-subtle">
                       <MagazineCoverImage
                         src={item.coverImageThumb || item.coverImage}
-                        alt={item.title}
+                        alt={displayTitle}
                         issueNumber={item.issueNumber || (item.issueYear ? String(item.issueYear) : "अंक")}
                         issuePeriod={item.publicationName || item.issuePeriod || "पत्र-पत्रिका"}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -552,7 +562,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                     </div>
                     <div className="p-3.5 flex flex-col gap-2 w-full">
                       <h3 className="font-display font-semibold text-sm sm:text-base leading-[1.35] text-ink group-hover:text-gerua line-clamp-2">
-                        {item.title}
+                        {displayTitle}
                       </h3>
                       {cardTag && (
                         <span className="self-start rounded bg-gerua-soft px-2 py-0.5 text-[11px] font-medium text-gerua">
@@ -571,8 +581,8 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                 className="pt-4 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4"
               >
                 <p className="text-xs text-ink-muted tabular-nums">
-                  पृष्ठ <strong className="text-ink">{safePage}</strong> / {totalPages} ·{" "}
-                  {rangeStart}–{rangeEnd} / {filteredPeriodicals.length}
+                  {copy.catalog.page} <strong className="text-ink">{safePage}</strong> /{" "}
+                  {totalPages} · {rangeStart}–{rangeEnd} / {filteredPeriodicals.length}
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
@@ -583,7 +593,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                     className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
-                    <span>पिछला</span>
+                    <span>{copy.catalog.prev}</span>
                   </button>
 
                   {paginationSlots.map((slot, idx) =>
@@ -617,7 +627,7 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
                     disabled={safePage >= totalPages}
                     className="inline-flex items-center gap-1 rounded-md border border-border-strong bg-pure px-3 py-1.5 text-xs font-medium text-ink hover:border-gerua hover:text-gerua disabled:opacity-45 disabled:pointer-events-none transition-colors cursor-pointer"
                   >
-                    <span>अगिला</span>
+                    <span>{copy.catalog.next}</span>
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -633,7 +643,11 @@ export function PeriodicalsCatalog({ periodicals, initialUser }: PeriodicalsCata
             ? {
                 id: activePeriodical.id,
                 slug: activePeriodical.slug,
-                title: activePeriodical.title,
+                title: pickLocalizedTitle(
+                  locale,
+                  activePeriodical.title,
+                  activePeriodical.subtitle
+                ),
                 tags: activePeriodical.tags,
                 coverImage: activePeriodical.coverImage,
                 coverImageThumb: activePeriodical.coverImageThumb,
