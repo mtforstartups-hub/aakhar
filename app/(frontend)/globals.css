@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Mode Tokens — Warm Archival Paper */
+  --bg-paper: #FAF7F2;
+  --bg-surface: #F3EDE2;
+  --bg-pure: #FFFDF9;
+  --border-subtle: #E4DCCF;
+  --border-strong: #C9BFA9;
+
+  --ink-primary: #1E1B18;
+  --ink-secondary: #4E473E;
+  --ink-muted: #786F63;
+
+  --brand-gerua: #B33A22;
+  --brand-gerua-hover: #8F2B17;
+  --brand-gerua-soft: #F6E3DD;
+  --accent-haldi: #B8860B;
+  --accent-neel: #1E4D6B;
+
+  --status-breaking: #C62828;
+  --status-success: #2E6B47;
+  --status-warning: #B4690E;
+}
+
+[data-theme="dark"] {
+  /* Night Reading Mode — Warm Charcoal-Sepia */
+  --bg-paper: #161412;
+  --bg-surface: #211E1B;
+  --bg-pure: #2A2622;
+  --border-subtle: #332E29;
+  --border-strong: #4A433B;
+
+  --ink-primary: #EFECE6;
+  --ink-secondary: #B8B0A4;
+  --ink-muted: #877F74;
+
+  --brand-gerua: #D95B43;
+  --brand-gerua-hover: #E5725B;
+  --brand-gerua-soft: #33201C;
+  --accent-haldi: #D9A738;
+  --accent-neel: #6DA6C9;
+
+  --status-breaking: #E04F4F;
+  --status-success: #529E70;
+  --status-warning: #DDA032;
+}
+
+@theme inline {
+  --color-paper: var(--bg-paper);
+  --color-surface: var(--bg-surface);
+  --color-pure: var(--bg-pure);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-gerua: var(--brand-gerua);
+  --color-gerua-hover: var(--brand-gerua-hover);
+  --color-gerua-soft: var(--brand-gerua-soft);
+  --color-haldi: var(--accent-haldi);
+  --color-neel: var(--accent-neel);
+
+  --color-breaking: var(--status-breaking);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+
+  --font-display: var(--font-eczar), Georgia, serif;
+  --font-reading: var(--font-tiro), Georgia, serif;
+  --font-ui: var(--font-plex-deva), system-ui, sans-serif;
+}
+
+/* Base editorial resets respecting Devanagari script */
+html {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  min-height: 100vh;
+  letter-spacing: 0;
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Mandatory Devanagari protection: unbroken shirorekha & generous matra clearance */
+h1, h2, h3, h4, h5, h6, p, a, button, span, li, label, input, textarea, select {
+  letter-spacing: 0;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  line-height: 1.38;
+}
+
+.font-reading {
+  font-family: var(--font-reading);
+}
+
+.font-ui {
+  font-family: var(--font-ui);
+}
+
+/* Long-form reading surface */
+.editorial-prose {
+  font-family: var(--font-reading);
+  font-size: var(--reader-font-size, 1.125rem);
+  line-height: 1.85;
+  color: var(--ink-primary);
+  max-width: 65ch;
+}
+
+@media (min-width: 768px) {
+  .editorial-prose {
+    font-size: var(--reader-font-size, 1.25rem);
+  }
+}
+
+.editorial-prose > p {
+  margin-bottom: 1.5rem;
+}
+
+.editorial-prose > p:first-of-type.drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-weight: 700;
+  float: left;
+  font-size: 3.6rem;
+  line-height: 0.95;
+  padding-right: 0.55rem;
+  padding-top: 0.15rem;
+  color: var(--brand-gerua);
+}
+
+.editorial-prose h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.65rem;
+  line-height: 1.42;
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
+  color: var(--ink-primary);
+}
+
+.editorial-prose h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.45;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.editorial-prose blockquote {
+  background-color: var(--bg-surface);
+  border-left: 4px solid var(--brand-gerua);
+  padding: 1.25rem 1.5rem;
+  margin: 1.75rem 0;
+  font-style: normal;
+  color: var(--ink-primary);
+}
+
+.editorial-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editorial-prose a {
+  color: var(--accent-neel);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  margin: 1.25rem 0 1.5rem 1.5rem;
+}
+
+.editorial-prose ul {
+  list-style-type: disc;
+}
+
+.editorial-prose ol {
+  list-style-type: decimal;
+}
+
+.editorial-prose li {
+  margin-bottom: 0.55rem;
+}
+
+.editorial-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 2.25rem 0;
+}
+
+.editorial-prose img {
+  border-radius: 0.25rem;
+  border: 1px solid var(--border-subtle);
+  margin: 1.75rem auto;
+}
+
+/* Poetry / Verse reading surface */
+.editorial-poetry {
+  font-family: var(--font-reading);
+  font-size: var(--reader-font-size, 1.2rem);
+  line-height: 2.0;
+  color: var(--ink-primary);
+  max-width: 65ch;
+}
+
+@media (min-width: 768px) {
+  .editorial-poetry {
+    font-size: var(--reader-font-size, 1.35rem);
+  }
+}
+
+.editorial-poetry > p {
+  margin-bottom: 1.75rem;
+  white-space: pre-line;
+}
+
+/* Subtle paper grain rule for editorial headers */
+.editorial-double-rule {
+  border-top: 2px solid var(--ink-primary);
+  border-bottom: 1px solid var(--border-strong);
+  height: 6px;
+}
+
+/* Hide scrollbars on horizontal nav rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle news ticker animation */
+@keyframes aakhar-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-aakhar-ticker {
+  display: flex;
+  width: max-content;
+  animation: aakhar-marquee 42s linear infinite;
+}
+
+.animate-aakhar-ticker:hover {
+  animation-play-state: paused;
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid var(--brand-gerua);
+  outline-offset: 2px;
+}

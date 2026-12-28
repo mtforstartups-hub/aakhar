@@ -1,0 +1,24 @@
+/* Custom polish for Aakhar Bhojpuri Payload Admin Panel */
+
+/* Make the built-in sidebar Logout icon button clearly readable with text label */
+.nav__controls a[href$="/logout"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--theme-elevation-250);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--theme-elevation-800);
+}
+
+.nav__controls a[href$="/logout"]::after {
+  content: "Logout";
+}
+
+.nav__controls a[href$="/logout"]:hover {
+  border-color: var(--theme-error-500);
+  color: var(--theme-error-500);
+}
